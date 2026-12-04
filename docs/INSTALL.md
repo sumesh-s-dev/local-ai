@@ -15,6 +15,8 @@ Works in any **VS Code–compatible** editor with a sidebar extensions folder, i
 
 The install script builds once and copies into **every** detected folder.
 
+**VS Marketplace / Open VSX:** install **`sumesh-s-dev.qwen-llm-toggle`** from Extensions search (Cursor, VS Code, VSCodium). You still need this **git repo** for `llama-server`, models, and `setup-local-ai` — see below. Publishing: [PUBLISH.md](PUBLISH.md).
+
 ---
 
 ## Requirements

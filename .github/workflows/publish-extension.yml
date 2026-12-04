@@ -1,0 +1,87 @@
+# Publish ide-extension to VS Marketplace (OIDC) and Open VSX (OVSX_PAT secret).
+# One-time: marketplace.visualstudio.com → publisher sumesh-s-dev → Trusted Publishing
+#   repository owner: sumesh-s-dev, repository: local-ai, workflow: publish-extension.yml
+name: Publish extension
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'ext-v*'
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install and build
+        run: |
+          npm ci
+          npm run build
+          cd ide-extension && npm ci
+      - name: Prepackage and VSIX
+        run: |
+          node ide-extension/scripts/prepackage.mjs
+          cd ide-extension && npx vsce package --no-dependencies
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vsix
+          path: ide-extension/*.vsix
+          retention-days: 14
+
+  publish-marketplace:
+    needs: build-and-package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Build extension
+        run: |
+          npm ci
+          npm run build
+          cd ide-extension && npm ci
+          node ide-extension/scripts/prepackage.mjs
+      - name: Publish to Visual Studio Marketplace
+        working-directory: ide-extension
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: |
+          if [ -n "$VSCE_PAT" ]; then
+            npx vsce publish --no-dependencies -p sumesh-s-dev
+          else
+            npx vsce publish --no-dependencies --oidc -p sumesh-s-dev
+          fi
+
+  publish-openvsx:
+    needs: build-and-package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: vsix
+          path: vsix
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Publish to Open VSX
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: |
+          if [ -z "$OVSX_PAT" ]; then
+            echo "Skip Open VSX (add repo secret OVSX_PAT to publish to open-vsx.org)."
+            exit 0
+          fi
+          npx ovsx publish vsix/*.vsix -p "$OVSX_PAT"

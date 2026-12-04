@@ -13,6 +13,9 @@ ide-extension/out/
 node_modules/
 **/node_modules/
 ide-extension/webview-ui/dist/
+ide-extension/LICENSE
+ide-extension/*.vsix
+ide-extension/media/screenshots/
 target/
 **/target/
 crates/

@@ -1,5 +1,9 @@
 # Change Log
 
+## 2026.4.7
+
+- Marketplace packaging (`.vscodeignore`, icon PNG, prepackage, GitHub publish workflow)
+
 ## 2026.4.6
 
 - Extension **Details** README with screenshots (install copies from repo `docs/screenshots/`)

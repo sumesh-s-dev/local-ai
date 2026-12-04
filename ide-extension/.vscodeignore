@@ -1,0 +1,12 @@
+.vscode/**
+.vscode-test/**
+src/**
+**/*.ts
+**/*.map
+tsconfig.json
+scripts/**
+webview-ui/**
+!webview-ui/dist/**
+**/.DS_Store
+**/*.vsix
+node_modules/**

@@ -2,7 +2,7 @@
   "name": "qwen-llm-toggle",
   "displayName": "Local AI 2026 Edition",
   "description": "Local agent sidebar — tools, file review, models UI, llama-server. No telemetry.",
-  "version": "2026.4.6",
+  "version": "2026.4.7",
   "keywords": [
     "ai",
     "llm",
@@ -42,9 +42,13 @@
     "onView:localAi.chatView"
   ],
   "main": "./out/extension.js",
+  "icon": "media/icon.png",
   "scripts": {
     "compile": "tsc -p .",
-    "watch": "tsc -p . -w"
+    "watch": "tsc -p . -w",
+    "prepackage": "node scripts/prepackage.mjs",
+    "package": "npm run prepackage && vsce package --no-dependencies",
+    "publish:marketplace": "npm run prepackage && vsce publish --no-dependencies"
   },
   "contributes": {
     "viewsContainers": {
@@ -154,6 +158,7 @@
   "devDependencies": {
     "@types/node": "^22.19.0",
     "@types/vscode": "^1.80.0",
+    "@vscode/vsce": "^4.1.1",
     "typescript": "^5.9.3"
   }
 }

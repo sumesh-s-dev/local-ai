@@ -11,6 +11,7 @@
 | **Author** | [**S Sumesh**](https://github.com/sumesh-s-dev) |
 | **Publisher** | `sumesh-s-dev` |
 | **Repository** | [github.com/sumesh-s-dev/local-ai](https://github.com/sumesh-s-dev/local-ai) |
+| **VS Marketplace** | [Install `sumesh-s-dev.qwen-llm-toggle`](https://marketplace.visualstudio.com/items?itemName=sumesh-s-dev.qwen-llm-toggle) · [Publish guide](docs/PUBLISH.md) |
 | **Privacy** | No telemetry — 100% local |
 | **Full details** | [docs/OVERVIEW.md](docs/OVERVIEW.md) · [docs/INSTALL.md](docs/INSTALL.md) |
 

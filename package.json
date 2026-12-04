@@ -9,7 +9,9 @@
     "build:root": "tsc -p tsconfig.root.json && cp build/llm-scripts/*.js .",
     "build:extension": "npm run compile --prefix ide-extension",
     "build:webview": "npm run build --prefix ide-extension/webview-ui",
-    "compile": "npm run build"
+    "compile": "npm run build",
+    "package:extension": "npm run build && node ide-extension/scripts/prepackage.mjs && npm run package --prefix ide-extension",
+    "publish:extension": "npm run build && node ide-extension/scripts/prepackage.mjs && npm run publish:marketplace --prefix ide-extension"
   },
   "devDependencies": {
     "@types/node": "^22.19.0",
