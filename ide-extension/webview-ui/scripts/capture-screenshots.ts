@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /** Capture README screenshots — run `npm run dev` first, then `npm run screenshots`. */
 import { chromium } from 'playwright';
 import { mkdir } from 'node:fs/promises';
@@ -16,7 +15,7 @@ const shots = [
   { file: '04-settings-models.png', scene: 'models', wait: 800 },
   { file: '05-agent-running-queue.png', scene: 'running', wait: 700 },
   { file: '06-context-meter.png', scene: 'context', wait: 1000 },
-];
+] as const;
 
 async function main() {
   await mkdir(OUT, { recursive: true });

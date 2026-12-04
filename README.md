@@ -71,7 +71,7 @@ Optional mic: `pip install -r requirements-stt.txt` (Python + ffmpeg).
 | `ts/` | Server/config scripts (compile to root `.js`) |
 | `run_server.sh`, `run_server.ps1` | Optional shell wrappers |
 
-No Rust, no separate HTML app — UI is the webview build only.
+No Rust, no separate HTML app — UI is React TSX only (`index.html` is the standard Vite bootstrap). Assistant text uses React markdown (`MarkdownContent`), not `innerHTML`.
 
 Regenerate screenshots: `cd ide-extension/webview-ui && npm run dev` then `npm run screenshots`.
 

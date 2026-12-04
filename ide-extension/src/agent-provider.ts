@@ -68,11 +68,10 @@ function htmlForWebview(webview) {
   const indexPath = path.join(root, 'index.html');
   if (!fs.existsSync(indexPath)) {
     const buildHint = path.join(extensionRootDir(), 'webview-ui');
-    return `<html><body style="font-family:var(--vscode-font-family);padding:16px;color:var(--vscode-foreground)">
-      <p>Webview not built. Run:</p>
-      <pre>cd ${buildHint} && npm install && npm run build</pre>
-      <p>Then run install-ide-extension.sh and Reload Window.</p>
-    </body></html>`;
+    void vscode.window.showErrorMessage(
+      `Local AI webview not built. Run: cd ${buildHint} && npm install && npm run build, then install-ide-extension.sh`
+    );
+    return '<!DOCTYPE html><html><head><meta charset="UTF-8" /></head><body></body></html>';
   }
   let html = fs.readFileSync(indexPath, 'utf8');
   const distUri = webview.asWebviewUri(vscode.Uri.file(root));

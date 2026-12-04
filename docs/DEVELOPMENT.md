@@ -7,7 +7,8 @@ Local AI is **TypeScript end-to-end**: extension host code, repo scripts, and th
 | Path | Role |
 |------|------|
 | `ide-extension/src/` | Extension host (compiles to `ide-extension/out/`) |
-| `ide-extension/webview-ui/src/` | React 19 sidebar (`.tsx`, Vite build → `dist/`) |
+| `ide-extension/webview-ui/src/` | React 19 sidebar (TSX modules under `components/`, `lib/`, `icons/`) |
+| `ide-extension/webview-ui/index.html` | Vite entry shell only (not app UI) |
 | `ts/` | `model-config` + `server-control` sources → `build/llm-scripts/*.js` copied to repo root |
 | `model-config.js`, `server-control.js` | **Build outputs** — edit `ts/` then `npm run build:root` |
 
