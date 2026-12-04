@@ -45,7 +45,7 @@
 
   /* 2018-style title bar */
   .ide-topbar {
-    @apply flex h-[32px] shrink-0 items-center justify-between gap-1.5 border-b border-[var(--vscode-panel-border)] px-2;
+    @apply flex h-[32px] shrink-0 items-center justify-between gap-1 border-b border-[var(--vscode-panel-border)] px-1;
     background: var(--vscode-titleBar-activeBackground, var(--vscode-sideBar-background));
   }
 
@@ -94,7 +94,7 @@
   }
 
   .ide-toolbar {
-    @apply flex shrink-0 items-center gap-1;
+    @apply flex min-w-0 shrink items-center gap-1;
   }
 
   .tb {
@@ -151,7 +151,7 @@
   }
 
   .ide-feed {
-    @apply min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain px-2 py-2;
+    @apply min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain px-1 py-2;
     -webkit-overflow-scrolling: touch;
   }
 
@@ -197,7 +197,7 @@
   }
 
   .ide-composer-wrap {
-    @apply shrink-0 overflow-visible border-t border-[var(--vscode-panel-border)] p-2;
+    @apply shrink-0 overflow-visible border-t border-[var(--vscode-panel-border)] px-1 py-2;
     background: var(--vscode-editor-background, var(--vscode-sideBar-background));
   }
 
@@ -553,7 +553,13 @@
   }
 
   .user-bubble-wrap {
-    @apply mb-2 flex max-w-[92%] min-w-0 flex-col items-end gap-0.5 self-end;
+    @apply mb-2 flex w-full max-w-full min-w-0 flex-col items-stretch gap-0.5 self-end;
+    max-width: 100%;
+  }
+
+  .user-bubble-wrap:not(.is-editing) {
+    @apply items-end;
+    max-width: min(100%, 52rem);
   }
 
   .user-bubble {
@@ -562,13 +568,19 @@
     background: var(--vscode-input-background);
   }
 
+  .user-bubble-wrap.is-editing {
+    @apply items-stretch;
+    max-width: 100%;
+  }
+
   .user-bubble-wrap.is-editing .user-bubble {
+    @apply block w-full min-w-0;
     border-color: var(--vscode-focusBorder, var(--vscode-panel-border));
   }
 
   .user-bubble-edit {
-    @apply w-full resize-y border-0 bg-transparent p-0 text-[11px] leading-snug text-[var(--vscode-foreground)] outline-none;
-    min-height: 5.5rem;
+    @apply w-full resize-y border-0 bg-transparent p-0 text-[12px] leading-snug text-[var(--vscode-foreground)] outline-none;
+    min-height: 6.5rem;
     font-family: inherit;
   }
 
@@ -676,7 +688,7 @@
   }
 
   .model-chip-btn {
-    @apply max-w-[108px] shrink cursor-pointer truncate border border-[var(--vscode-panel-border)] px-1.5 py-0.5 text-[10px] text-[var(--vscode-foreground)];
+    @apply max-w-[min(100%,14rem)] min-w-0 shrink cursor-pointer truncate border border-[var(--vscode-panel-border)] px-2 py-0.5 text-[10px] text-[var(--vscode-foreground)];
     border-radius: 5px;
     background: var(--vscode-input-background, var(--vscode-sideBar-background));
   }
