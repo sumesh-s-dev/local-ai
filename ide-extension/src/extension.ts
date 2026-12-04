@@ -174,6 +174,10 @@ function activate(context) {
       const rel = ed ? vscode.workspace.asRelativePath(ed.document.uri) : '';
       openIdeChat(`Help fix diagnostics${rel ? ` in ${rel}` : ''} in this workspace.`);
     }),
+    vscode.commands.registerCommand('localAi.reviewChanges', async () => {
+      await openIdeChat();
+      await chatProvider?.reviewSessionChanges();
+    }),
     vscode.commands.registerCommand('localAi.generateCommit', async () => {
       const gate = assertModule('read_search');
       if (!gate.ok) {

@@ -423,6 +423,10 @@
     content: '⌄ ';
   }
 
+  .file-changes-hint {
+    @apply mt-1 text-[10px] leading-snug text-[var(--vscode-descriptionForeground)];
+  }
+
   .fc-list {
     @apply mt-1 flex max-h-[180px] flex-col gap-0.5 overflow-y-auto;
   }
@@ -438,6 +442,10 @@
 
   .fc-row-stats {
     @apply flex shrink-0 items-center gap-1;
+  }
+
+  .fc-row-review {
+    @apply shrink-0 text-[10px] text-[var(--vscode-textLink-foreground)];
   }
 
   .fc-add {
@@ -516,8 +524,23 @@
   }
 
   .btn-review {
-    @apply cursor-pointer border border-[var(--vscode-panel-border)] px-4 py-1 text-[11px] text-[var(--vscode-foreground)] hover:bg-[var(--vscode-toolbar-hoverBackground)] disabled:cursor-default disabled:opacity-45;
+    @apply cursor-pointer border border-[var(--vscode-panel-border)] px-3 py-1 text-[11px] text-[var(--vscode-foreground)] hover:bg-[var(--vscode-toolbar-hoverBackground)] disabled:cursor-default disabled:opacity-45;
     border-radius: 3px;
+  }
+
+  .btn-review-primary {
+    border-color: var(--vscode-focusBorder, var(--vscode-button-background));
+    background: color-mix(in srgb, var(--vscode-button-background) 35%, transparent);
+  }
+
+  .tool-pending {
+    @apply border border-[var(--vscode-inputValidation-warningBorder,var(--vscode-panel-border))] px-2 py-1.5 text-[11px];
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--vscode-editorWarning-foreground, #cca700) 8%, transparent);
+  }
+
+  .tool-pending-label {
+    @apply mb-0.5 text-[10px] font-medium uppercase tracking-wide text-[var(--vscode-descriptionForeground)];
   }
 
   .ide-select {
@@ -895,10 +918,6 @@
 
   .tool-activity-list {
     @apply max-h-[min(220px,40vh)] overflow-y-auto border-t border-[var(--vscode-panel-border)] px-2 py-1;
-  }
-
-  .tool-pending {
-    @apply max-w-full min-w-0 border-l-2 border-[var(--vscode-focusBorder)] py-1 pl-2 text-[11px];
   }
 
   .prose-chat code {

@@ -662,6 +662,10 @@ class LocalAiAgentProvider {
         case 'openChangedFile':
           await this._openChangedFile(msg.path);
           break;
+        case 'reviewChanges':
+        case 'reviewAllChanges':
+          await this.reviewSessionChanges(msg.path);
+          break;
         case 'openRunLog':
           await this._openRunLog();
           break;
@@ -2001,6 +2005,38 @@ Browser: open_browser (browser=chrome when asked). WhatsApp: open_whatsapp + ${P
       const doc = await vscode.workspace.openTextDocument(uri);
       await vscode.window.showTextDocument(doc, { preview: false, preserveFocus: true });
     } catch {}
+  }
+
+  async reviewSessionChanges(rel) {
+    const paths = Object.keys(this._sessionFileStats || {});
+    if (!paths.length) {
+      vscode.window.showInformationMessage('Local AI: no file edits to review in this chat.');
+      return;
+    }
+    let pick = rel ? String(rel).replace(/\\/g, '/') : '';
+    if (pick && !paths.includes(pick)) {
+      const hit = paths.find((p) => p === pick || p.endsWith(pick));
+      pick = hit || pick;
+    }
+    if (!pick) {
+      if (paths.length === 1) {
+        pick = paths[0];
+      } else {
+        const chosen = await vscode.window.showQuickPick(
+          paths.map((p) => ({
+            label: path.basename(p),
+            description: p,
+            detail: this._sessionFileStats[p]
+              ? `+${this._sessionFileStats[p].added || 0} / -${this._sessionFileStats[p].removed || 0}`
+              : '',
+            path: p,
+          })),
+          { title: 'Local AI — review file change', placeHolder: 'Pick a file to diff (before ↔ after)' }
+        );
+        pick = chosen?.path;
+      }
+    }
+    if (pick) await this._openChangedFile(pick);
   }
 
   async _openChangedFile(rel) {

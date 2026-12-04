@@ -109,6 +109,20 @@ If you see an old copy published as `local`, disable it and keep the **sumesh-s-
 
 ---
 
+## Review agent file edits
+
+After the agent edits files:
+
+- **Composer strip** (above the message box) — click a file or **Review** / **Review…** (pick from list).
+- **In chat** — each file-edit card has **Review** (opens **before ↔ after** diff in the editor).
+- **Command Palette** — `Local AI: Review Agent File Changes`.
+- **Source Control** toolbar — diff icon when Git view is open.
+- **Sidebar title** — review icon on the Local AI panel header.
+
+**Review before running** — when a tool needs permission, use **Approve** / **Reject** in the chat feed.
+
+---
+
 ## Troubleshooting
 
 - **Sidebar empty** — run `npm run build` in repo root, then `install-ide-extension.sh`, reload.

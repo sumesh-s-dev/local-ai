@@ -2,7 +2,7 @@
   "name": "qwen-llm-toggle",
   "displayName": "Local AI 2026 Edition",
   "description": "Local AI — React sidebar agent, tools, llama-server",
-  "version": "2026.4.4",
+  "version": "2026.4.5",
   "publisher": "sumesh-s-dev",
   "author": {
     "name": "S Sumesh",
@@ -90,6 +90,11 @@
         "title": "Local AI: Fix File Errors"
       },
       {
+        "command": "localAi.reviewChanges",
+        "title": "Local AI: Review Agent File Changes",
+        "icon": "$(diff)"
+      },
+      {
         "command": "localAi.generateCommit",
         "title": "Local AI: Generate Commit Message",
         "icon": "$(sparkle)"
@@ -114,8 +119,20 @@
       ],
       "scm/title": [
         {
+          "command": "localAi.reviewChanges",
+          "when": "scmProvider == git",
+          "group": "navigation"
+        },
+        {
           "command": "localAi.generateCommit",
           "when": "scmProvider == git",
+          "group": "navigation"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "localAi.reviewChanges",
+          "when": "view == localAi.chatView",
           "group": "navigation"
         }
       ]

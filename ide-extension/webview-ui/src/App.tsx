@@ -935,6 +935,7 @@ export default function App() {
         ) : null}
         {pendingTools.map((t) => (
           <div key={t.id} className="tool-pending">
+            <div className="tool-pending-label">Review before running</div>
             <b>{t.label}</b>
             {t.needsApproval ? (
               <div className="mt-1 flex flex-wrap gap-1">
@@ -942,7 +943,7 @@ export default function App() {
                   Approve
                 </button>
                 <button type="button" className="btn" onClick={() => post('approve', { decision: 'always' })}>
-                  Grant all
+                  Always allow
                 </button>
                 <button type="button" className="btn" onClick={() => post('approve', { decision: 'reject' })}>
                   Reject
@@ -959,6 +960,7 @@ export default function App() {
             fileChanges={fileChanges}
             canUndo={canUndo}
             onReview={(path) => post('openChangedFile', { path })}
+            onReviewAll={() => post('reviewAllChanges')}
             onUndoAll={() => post('chatUndoAll')}
           />
         ) : null}
