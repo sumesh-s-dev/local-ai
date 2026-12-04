@@ -1,0 +1,20 @@
+# Linguist: current stack is TypeScript/TSX (+ small compiled JS at repo root).
+*.ts linguist-language=TypeScript
+*.tsx linguist-language=TypeScript
+
+# tsc output from ts/ — do not count as project JavaScript
+model-config.js linguist-generated=true
+server-control.js linguist-generated=true
+
+# Lockfiles / build artifacts if ever committed
+package-lock.json linguist-generated=true
+**/package-lock.json linguist-generated=true
+
+# Vite entry only (not a separate HTML app)
+ide-extension/webview-ui/index.html linguist-vendored=true
+
+# README assets — not application source
+docs/screenshots/** linguist-vendored=true
+
+docs/** linguist-documentation=true
+*.md linguist-documentation=true
