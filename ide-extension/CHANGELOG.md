@@ -1,5 +1,9 @@
 # Change Log
 
+## 2027.2.1
+
+- Fix NVIDIA API key normalize/verify (401 invalid JWT header), no wipe on empty Save, file+secret storage, live full catalog
+
 ## 2027.2.0
 
 - NVIDIA NIM (build.nvidia.com) — catalog, system-fit ranking, usage stats, cloud chat backend

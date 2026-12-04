@@ -1,10 +1,67 @@
 /** NVIDIA build.nvidia.com / NIM OpenAI-compatible catalog helpers. */
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
 const https = require('https');
 
 const NVIDIA_ORIGIN = 'https://integrate.api.nvidia.com';
 const USAGE_FILE = 'nvidia-model-usage.json';
+const KEY_FILE = path.join(os.homedir(), '.config', 'local-ai', 'nvidia-api-key');
+
+function normalizeNvidiaApiKey(raw) {
+  if (raw == null) return '';
+  let s = String(raw).replace(/\uFEFF/g, '').trim();
+  if (!s) return '';
+  if ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'"))) {
+    s = s.slice(1, -1).trim();
+  }
+  if (/^bearer\s+/i.test(s)) s = s.replace(/^bearer\s+/i, '').trim();
+  if (s.startsWith('{')) {
+    try {
+      const j = JSON.parse(s);
+      const k = j.api_key || j.apiKey || j.key || j.token || j.NVIDIA_API_KEY;
+      if (k) s = String(k).trim();
+    } catch {
+      return '';
+    }
+  }
+  s = s.replace(/\s+/g, '');
+  if (/[{}[\]]/.test(s)) return '';
+  if (s.length < 12) return '';
+  return s;
+}
+
+function readKeyFile() {
+  try {
+    return normalizeNvidiaApiKey(fs.readFileSync(KEY_FILE, 'utf8'));
+  } catch {
+    return '';
+  }
+}
+
+function writeKeyFile(key) {
+  const dir = path.dirname(KEY_FILE);
+  fs.mkdirSync(dir, { recursive: true });
+  if (key) {
+    fs.writeFileSync(KEY_FILE, `${key}\n`, { encoding: 'utf8', mode: 0o600 });
+  } else {
+    try {
+      fs.unlinkSync(KEY_FILE);
+    } catch {}
+  }
+}
+
+async function resolveApiKey(secretGet) {
+  const fromEnv = normalizeNvidiaApiKey(process.env.NVIDIA_API_KEY || process.env.NVAPI_KEY || '');
+  if (fromEnv) return fromEnv;
+  try {
+    if (secretGet) {
+      const fromSecret = normalizeNvidiaApiKey(await secretGet());
+      if (fromSecret) return fromSecret;
+    }
+  } catch {}
+  return readKeyFile();
+}
 
 const POPULAR_CHAT = new Set([
   'nvidia/nemotron-3.5-bolt-e4b',
@@ -18,15 +75,20 @@ const POPULAR_CHAT = new Set([
   'google/gemma-3-12b-it',
 ]);
 
+function authHeaders(apiKey) {
+  const key = normalizeNvidiaApiKey(apiKey);
+  return {
+    Accept: 'application/json',
+    ...(key ? { Authorization: `Bearer ${key}` } : {}),
+  };
+}
+
 function httpsGetJson(urlPath, apiKey) {
   return new Promise((resolve, reject) => {
     const req = https.get(
       `${NVIDIA_ORIGIN}${urlPath}`,
       {
-        headers: {
-          Accept: 'application/json',
-          ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
-        },
+        headers: authHeaders(apiKey),
         timeout: 20000,
       },
       (res) => {
@@ -57,6 +119,12 @@ function httpsGetJson(urlPath, apiKey) {
 
 function fetchNvidiaModels(apiKey) {
   return httpsGetJson('/v1/models', apiKey || '');
+}
+
+function validateNvidiaApiKey(apiKey) {
+  const key = normalizeNvidiaApiKey(apiKey);
+  if (!key) return Promise.reject(new Error('Invalid API key — paste the nvapi-… key from build.nvidia.com/settings (no JSON, no quotes).'));
+  return fetchNvidiaModels(key).then(() => key);
 }
 
 function isSpecialtyModel(id) {
@@ -170,10 +238,12 @@ function enrichModels(rawList, system, usage) {
 
   return {
     all: chat,
+    allCatalog: rows,
     recommended,
     mostUsed,
     leastUsed,
     suggestedId: pick,
+    liveCount: data.length,
     catalogUrl: 'https://build.nvidia.com/models',
     apiBase: `${NVIDIA_ORIGIN}/v1`,
   };
@@ -181,6 +251,12 @@ function enrichModels(rawList, system, usage) {
 
 module.exports = {
   NVIDIA_ORIGIN,
+  KEY_FILE,
+  normalizeNvidiaApiKey,
+  resolveApiKey,
+  writeKeyFile,
+  validateNvidiaApiKey,
+  authHeaders,
   fetchNvidiaModels,
   enrichModels,
   loadUsage,

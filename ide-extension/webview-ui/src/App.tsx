@@ -57,6 +57,7 @@ export default function App() {
   const [dlPct, setDlPct] = useState(null);
   const [catalogUrl, setCatalogUrl] = useState('');
   const [nvidiaKeyDraft, setNvidiaKeyDraft] = useState('');
+  const [nvidiaKeyMsg, setNvidiaKeyMsg] = useState('');
   const [inferenceBackend, setInferenceBackend] = useState('local');
   const [chats, setChats] = useState([]);
   const [activeChatId, setActiveChatId] = useState(null);
@@ -141,6 +142,9 @@ export default function App() {
           if (m.serverModels?.[0]?.nCtx) setMaxCtx(Number(m.serverModels[0].nCtx) || maxCtx);
           break;
         }
+        case 'nvidiaKeyStatus':
+          setNvidiaKeyMsg(m.ok ? m.message || 'Key saved.' : m.message || 'Key error.');
+          break;
         case 'modelSwitchStatus':
           setModelBusy(m.state === 'restarting');
           break;
@@ -1332,7 +1336,7 @@ export default function App() {
                       />
                       <button
                         type="button"
-                        className="btn"
+                        className="btn btn-primary"
                         onClick={() => {
                           post('saveNvidiaApiKey', { key: nvidiaKeyDraft.trim() });
                           setNvidiaKeyDraft('');
@@ -1340,13 +1344,34 @@ export default function App() {
                       >
                         Save key
                       </button>
+                      <button type="button" className="btn" onClick={() => post('clearNvidiaApiKey')}>
+                        Clear key
+                      </button>
                     </div>
                   </label>
+                  {nvidiaKeyMsg ? (
+                    <p
+                      className={`settings-hint mb-2${nvidiaKeyMsg.includes('invalid') || nvidiaKeyMsg.includes('rejected') || nvidiaKeyMsg.includes('Paste') ? ' text-[var(--vscode-errorForeground)]' : ''}`}
+                    >
+                      {nvidiaKeyMsg}
+                    </p>
+                  ) : null}
                   {modelsData?.nvidia?.error ? (
                     <p className="settings-hint text-[var(--vscode-errorForeground)]">{modelsData.nvidia.error}</p>
                   ) : null}
                   {!modelsData?.nvidia?.hasApiKey ? (
-                    <p className="settings-hint">Save an API key to chat with cloud models (listing works without a key).</p>
+                    <p className="settings-hint">
+                      Save an API key to chat (paste only the <code>nvapi-…</code> string — not JSON). Listing loads live
+                      without a key.
+                    </p>
+                  ) : null}
+                  {modelsData?.nvidia?.liveCount ? (
+                    <p className="settings-hint mb-2">
+                      Live from NVIDIA: <strong>{modelsData.nvidia.liveCount}</strong> models
+                      {modelsData.nvidia.fetchedAt
+                        ? ` · ${new Date(modelsData.nvidia.fetchedAt).toLocaleTimeString()}`
+                        : ''}
+                    </p>
                   ) : null}
                   {modelsData?.nvidia?.activeModel ? (
                     <p className="settings-hint mb-2">
@@ -1423,20 +1448,23 @@ export default function App() {
                   ) : null}
 
                   <div className="settings-section-title text-[12px]">
-                    All cloud models ({modelsData?.nvidia?.all?.length ?? 0})
+                    All models from NVIDIA (
+                    {modelsData?.nvidia?.allCatalog?.length ?? modelsData?.nvidia?.all?.length ?? 0})
                   </div>
-                  {!modelsData?.nvidia?.all?.length ? (
+                  {!(modelsData?.nvidia?.allCatalog?.length || modelsData?.nvidia?.all?.length) ? (
                     <p className="settings-hint">Open this tab to load the catalog.</p>
                   ) : (
                     <div className="model-grid max-h-64 overflow-y-auto">
-                      {modelsData.nvidia.all.map((row) => (
+                      {(modelsData.nvidia.allCatalog || modelsData.nvidia.all).map((row) => (
                         <div
                           key={row.id}
                           className={`model-card${row.id === modelsData.nvidia.activeModel ? ' active' : ''}`}
                         >
                           <div className="model-card-head">
                             <span className="model-card-title">{row.id.split('/').pop()}</span>
-                            <span className="model-card-badge">{row.popular ? 'popular' : row.fit}</span>
+                            <span className="model-card-badge">
+                              {row.specialty ? 'specialty' : row.popular ? 'popular' : row.fit}
+                            </span>
                           </div>
                           <div className="model-card-meta">
                             score {row.score}

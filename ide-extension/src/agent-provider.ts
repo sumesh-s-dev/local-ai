@@ -697,6 +697,9 @@ class LocalAiAgentProvider {
           await this._saveNvidiaApiKey(String(msg.key || ''));
           await this._pushModelsData();
           break;
+        case 'clearNvidiaApiKey':
+          await this._clearNvidiaApiKey();
+          break;
         case 'setInferenceBackend':
           mc().saveModelConfig({
             inference: {
@@ -710,18 +713,26 @@ class LocalAiAgentProvider {
           this._refresh();
           this._pushStatus();
           break;
-        case 'applyNvidiaModel':
+        case 'applyNvidiaModel': {
+          const modelId = String(msg.modelId || '').trim();
+          if (!modelId.includes('/')) {
+            throw new Error('Pick a model from the NVIDIA list (vendor/model id).');
+          }
           mc().saveModelConfig({
             inference: {
               ...mc().loadModelConfig().inference,
               backend: 'nvidia',
-              nvidiaModel: String(msg.modelId || '').trim(),
+              nvidiaModel: modelId,
             },
           });
-          this._pushModelsData();
+          await this._fetchCapabilities();
+          this._post({ type: 'capabilities', caps: this._caps });
+          await this._pushModelsData();
+          await this._refresh();
           this._pushStatus();
           this._post({ type: 'modelSwitchStatus', state: 'idle' });
           break;
+        }
         case 'applySuggestedNvidia':
           await this._applySuggestedNvidia();
           break;
@@ -916,18 +927,46 @@ class LocalAiAgentProvider {
   }
 
   async _getNvidiaApiKey() {
-    try {
-      return (await this._secrets?.get(NVIDIA_SECRET)) || '';
-    } catch {
-      return '';
-    }
+    return nvidiaNim.resolveApiKey(() => this._secrets?.get(NVIDIA_SECRET));
   }
 
   async _saveNvidiaApiKey(key) {
     const trimmed = String(key || '').trim();
-    if (!this._secrets) return;
-    if (trimmed) await this._secrets.store(NVIDIA_SECRET, trimmed);
-    else await this._secrets.delete(NVIDIA_SECRET);
+    if (!trimmed) {
+      this._post({
+        type: 'nvidiaKeyStatus',
+        ok: false,
+        message: 'Paste your API key first, or use Clear key to remove a saved key.',
+      });
+      return;
+    }
+    let normalized;
+    try {
+      normalized = await nvidiaNim.validateNvidiaApiKey(trimmed);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      this._post({ type: 'nvidiaKeyStatus', ok: false, message });
+      return;
+    }
+    try {
+      if (this._secrets) await this._secrets.store(NVIDIA_SECRET, normalized);
+    } catch {}
+    nvidiaNim.writeKeyFile(normalized);
+    this._post({
+      type: 'nvidiaKeyStatus',
+      ok: true,
+      message: 'NVIDIA API key saved and verified against the live catalog.',
+    });
+    await this._refresh();
+  }
+
+  async _clearNvidiaApiKey() {
+    try {
+      if (this._secrets) await this._secrets.delete(NVIDIA_SECRET);
+    } catch {}
+    nvidiaNim.writeKeyFile('');
+    this._post({ type: 'nvidiaKeyStatus', ok: true, message: 'NVIDIA API key cleared.' });
+    await this._pushModelsData();
   }
 
   _probeGpuVramGb() {
@@ -1972,7 +2011,11 @@ Browser: open_browser (browser=chrome when asked). WhatsApp: open_whatsapp + ${P
     let nvidiaKey = '';
     if (cloud) {
       nvidiaKey = await this._getNvidiaApiKey();
-      if (!nvidiaKey) throw new Error('Add your NVIDIA API key in Settings → Models (build.nvidia.com/settings).');
+      if (!nvidiaKey) {
+        throw new Error(
+          'Add your NVIDIA API key in Settings → Models (build.nvidia.com/settings), then Save key.'
+        );
+      }
     }
     const completionBody = { ...body };
     if (cloud) {
@@ -2002,7 +2045,12 @@ Browser: open_browser (browser=chrome when asked). WhatsApp: open_whatsapp + ${P
         hostname = 'integrate.api.nvidia.com';
         port = 443;
         useTls = true;
-        headers.Authorization = `Bearer ${nvidiaKey}`;
+        const auth = nvidiaNim.authHeaders(nvidiaKey);
+        if (!auth.Authorization) {
+          reject(new Error('NVIDIA API key is invalid — re-save it in Settings → Models.'));
+          return;
+        }
+        Object.assign(headers, auth);
       } else {
         const parts = apiParts();
         hostname = parts.host;
@@ -2024,7 +2072,12 @@ Browser: open_browser (browser=chrome when asked). WhatsApp: open_whatsapp + ${P
             res.on('end', () => {
               this._activeHttp = null;
               this._post({ type: 'assistantEnd', stats: {} });
-              reject(new Error(`HTTP ${res.statusCode}: ${errBody.slice(0, 200)}`));
+              let msg = `HTTP ${res.statusCode}: ${errBody.slice(0, 200)}`;
+              if (cloud && res.statusCode === 401) {
+                msg =
+                  'NVIDIA API rejected the key (401). Settings → Models → paste your nvapi-… key from build.nvidia.com/settings → Save key (no JSON or quotes).';
+              }
+              reject(new Error(msg));
             });
             return;
           }

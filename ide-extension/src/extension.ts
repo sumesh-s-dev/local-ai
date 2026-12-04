@@ -13,6 +13,7 @@ const { LocalAiAgentProvider } = require('./agent-provider');
 
 const { apiUrl, apiParts, mc } = require('./llm-runtime');
 const { runServerCtl } = require('./platform');
+const nvidiaNim = require('./nvidia-nim');
 function activeModelId() {
   return mc().getActiveModelPaths().main;
 }
@@ -29,11 +30,7 @@ let secretStorage = null;
 const NVIDIA_SECRET = 'localAi.nvidiaApiKey';
 
 async function getNvidiaApiKey() {
-  try {
-    return (await secretStorage?.get(NVIDIA_SECRET)) || '';
-  } catch {
-    return '';
-  }
+  return nvidiaNim.resolveApiKey(() => secretStorage?.get(NVIDIA_SECRET));
 }
 
 function usesNvidiaBackend() {
