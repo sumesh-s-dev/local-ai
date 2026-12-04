@@ -3,13 +3,22 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 
+function readLlmRootMarker(markerPath) {
+  try {
+    const p = fs.readFileSync(markerPath, 'utf8').trim();
+    if (p && fs.existsSync(path.join(p, 'model-config.js'))) return path.resolve(p);
+  } catch {}
+  return null;
+}
+
 function resolveLlmRoot() {
   if (process.env.LLM_ROOT) return path.resolve(process.env.LLM_ROOT);
-  const marker = path.join(os.homedir(), '.config', 'local-ai', 'llm-root');
-  try {
-    const p = fs.readFileSync(marker, 'utf8').trim();
-    if (p && fs.existsSync(path.join(p, 'run_server.sh'))) return path.resolve(p);
-  } catch {}
+  if (process.platform === 'win32' && process.env.LOCALAPPDATA) {
+    const fromWin = readLlmRootMarker(path.join(process.env.LOCALAPPDATA, 'local-ai', 'llm-root'));
+    if (fromWin) return fromWin;
+  }
+  const fromUnix = readLlmRootMarker(path.join(os.homedir(), '.config', 'local-ai', 'llm-root'));
+  if (fromUnix) return fromUnix;
   const candidates = [
     path.join(os.homedir(), 'llm'),
     path.resolve(path.join(__dirname, '..')),
@@ -56,15 +65,27 @@ function apiUrl() {
   }
 }
 
+function writeLlmRootMarkers(root) {
+  const line = `${root}\n`;
+  if (process.platform === 'win32') {
+    const base = process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local');
+    const dir = path.join(base, 'local-ai');
+    fs.mkdirSync(dir, { recursive: true });
+    try {
+      fs.writeFileSync(path.join(dir, 'llm-root'), line, 'utf8');
+    } catch {}
+  }
+  const unixDir = path.join(os.homedir(), '.config', 'local-ai');
+  fs.mkdirSync(unixDir, { recursive: true });
+  try {
+    fs.writeFileSync(path.join(unixDir, 'llm-root'), line, 'utf8');
+  } catch {}
+}
+
 function ensureLayout() {
   const p = paths();
   fs.mkdirSync(p.models, { recursive: true });
-  fs.mkdirSync(path.dirname(path.join(os.homedir(), '.config', 'local-ai', 'llm-root')), {
-    recursive: true,
-  });
-  try {
-    fs.writeFileSync(path.join(os.homedir(), '.config', 'local-ai', 'llm-root'), `${p.root}\n`, 'utf8');
-  } catch {}
+  writeLlmRootMarkers(p.root);
   try {
     mc().ensureCatalogFile();
   } catch {}

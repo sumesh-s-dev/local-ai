@@ -4,17 +4,27 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 
+function readLlmRootMarker(file) {
+  try {
+    const p = fs.readFileSync(file, 'utf8').trim();
+    if (p && fs.existsSync(path.join(p, 'model-config.js'))) return path.resolve(p);
+  } catch {}
+  return null;
+}
+
 function resolveLlmRoot() {
   if (process.env.LLM_ROOT) return path.resolve(process.env.LLM_ROOT);
   const here = __dirname;
-  if (fs.existsSync(path.join(here, 'run_server.sh'))) return here;
+  if (fs.existsSync(path.join(here, 'model-config.js'))) return here;
+  if (process.platform === 'win32' && process.env.LOCALAPPDATA) {
+    const win = readLlmRootMarker(path.join(process.env.LOCALAPPDATA, 'local-ai', 'llm-root'));
+    if (win) return win;
+  }
   const marker = path.join(os.homedir(), '.config', 'local-ai', 'llm-root');
-  try {
-    const p = fs.readFileSync(marker, 'utf8').trim();
-    if (p && fs.existsSync(path.join(p, 'run_server.sh'))) return path.resolve(p);
-  } catch {}
+  const fromMarker = readLlmRootMarker(marker);
+  if (fromMarker) return fromMarker;
   const home = path.join(os.homedir(), 'llm');
-  if (fs.existsSync(path.join(home, 'run_server.sh'))) return home;
+  if (fs.existsSync(path.join(home, 'model-config.js'))) return home;
   return here;
 }
 
@@ -279,7 +289,10 @@ function recommendServerSettings(profile) {
   else if (ramGb >= 24) ctx = 24576;
   else if (ramGb >= 16) ctx = 16384;
   else if (ramGb >= 12) ctx = 12288;
-  const device = process.platform === 'linux' ? 'Vulkan1' : 'CPU';
+  let device = 'Vulkan1';
+  if (process.platform === 'win32') device = process.env.LLAMA_DEVICE || 'CPU';
+  else if (process.platform === 'darwin') device = process.env.LLAMA_DEVICE || 'Metal';
+  else device = process.env.LLAMA_DEVICE || 'Vulkan1';
   return {
     ctx,
     threads,
@@ -315,6 +328,28 @@ function catalogWithStatus(entries, installed) {
   });
 }
 
+function serverLaunchSpec() {
+  const { main, mmproj } = getActiveModelPaths();
+  const s = loadModelConfig().server;
+  return {
+    model: main,
+    mmproj: mmproj || '',
+    host: s.host || '127.0.0.1',
+    port: Number(s.port) || 8081,
+    device: s.device || 'CPU',
+    ctx: Number(s.ctx) || 8192,
+    batch: Number(s.batch) || 512,
+    ubatch: Number(s.ubatch) || 256,
+    threads: Number(s.threads) || 4,
+    cacheReuse: Number(s.cacheReuse) || 256,
+    ngl: Number(s.ngl) ?? 99,
+    ctk: s.ctk || 'q8_0',
+    ctv: s.ctv || 'q8_0',
+    mmprojOnGpu: s.mmprojOnGpu !== false,
+    imageMinTokens: Number(s.imageMinTokens) || 512,
+  };
+}
+
 function shellEnv() {
   const { main, mmproj } = getActiveModelPaths();
   const s = loadModelConfig().server;
@@ -342,6 +377,16 @@ function shQuote(v) {
   return `'${String(v).replace(/'/g, `'\\''`)}'`;
 }
 
+function findLlamaBinPath() {
+  const names = process.platform === 'win32' ? ['llama-server.exe', 'llama-server'] : ['llama-server'];
+  for (const name of names) {
+    const p = path.join(MODELS_DIR, '..', 'bin', name);
+    const full = path.resolve(p);
+    if (fs.existsSync(full)) return full;
+  }
+  return '';
+}
+
 function publicSnapshot() {
   const cfg = loadModelConfig();
   const installed = listInstalledModels();
@@ -365,8 +410,9 @@ function publicSnapshot() {
     mainExists: fs.existsSync(active.main),
     mmprojExists: Boolean(active.mmproj),
     activeLabel: path.basename(cfg.activeMain),
-    hasServer: fs.existsSync(path.join(LLM_ROOT, 'run_server.sh')),
-    hasToggle: fs.existsSync(path.join(LLM_ROOT, 'qwen-toggle')),
+    hasServer: Boolean(findLlamaBinPath()),
+    hasToggle: fs.existsSync(path.join(LLM_ROOT, 'qwen-toggle')) || fs.existsSync(path.join(LLM_ROOT, 'server-control.js')),
+    platform: process.platform,
     modelCount: installed.main.length,
     system,
     recommend,
@@ -409,4 +455,6 @@ module.exports = {
   ensureCatalogFile,
   loadCatalogFileEntries,
   readJson,
+  serverLaunchSpec,
+  findLlamaBinPath,
 };

@@ -24,6 +24,8 @@ https://github.com/sumesh-s-dev/local-ai
 
 ## Install
 
+**Linux / macOS**
+
 ```bash
 git clone https://github.com/sumesh-s-dev/local-ai.git
 cd local-ai
@@ -32,7 +34,28 @@ bash setup-local-ai.sh
 bash install-ide-extension.sh
 ```
 
-Put `.gguf` files in `models/`, start **llama-server** (`run_server.sh` or your systemd unit), reload the editor, open **Local AI**.
+**Windows (PowerShell)**
+
+```powershell
+git clone https://github.com/sumesh-s-dev/local-ai.git
+cd local-ai
+Copy-Item local-ai-models.example.json local-ai-models.json
+.\setup-local-ai.ps1
+.\install-ide-extension.ps1
+```
+
+Put `llama-server` (or `llama-server.exe`) in `bin/`, add `.gguf` files under `models/`, then start the server:
+
+| Platform | Start / stop |
+|----------|----------------|
+| Any | `node server-control.js on` · `off` · `status` · `restart` |
+| Linux (optional) | `qwen-toggle` or user `qwen-llm.service` when present |
+| Linux / macOS | `./run_server.sh` |
+| Windows | `.\run_server.ps1` |
+
+Reload the editor window, then open **Local AI**. The extension finds your repo via `%LOCALAPPDATA%\local-ai\llm-root` (Windows) or `~/.config/local-ai/llm-root` (Linux/macOS), or set `LLM_ROOT`.
+
+On Windows without a GPU build, server defaults use CPU (`-ngl 0`); use a CUDA/Vulkan build in `bin/` if you have one.
 
 Optional mic: `pip install -r requirements-stt.txt` (Python + ffmpeg).
 
@@ -42,7 +65,7 @@ Optional mic: `pip install -r requirements-stt.txt` (Python + ffmpeg).
 |------|--------|
 | `ide-extension/` | VS Code/Cursor extension (Node) |
 | `ide-extension/webview-ui/` | React 19 + Vite + Tailwind |
-| `model-config.js`, `run_server.sh`, `qwen-toggle` | llama.cpp wiring |
+| `model-config.js`, `server-control.js`, `run_server.sh`, `run_server.ps1` | llama.cpp wiring |
 
 No Rust, no separate HTML app — UI is the webview build only.
 

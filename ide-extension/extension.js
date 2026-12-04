@@ -11,8 +11,8 @@ const {
 } = require('./ide-context');
 const { LocalAiAgentProvider } = require('./agent-provider');
 
-const { paths, apiUrl, mc } = require('./llm-runtime');
-const TOGGLE_BIN = paths().toggle;
+const { apiUrl, mc } = require('./llm-runtime');
+const { runServerCtl } = require('./platform');
 function activeModelId() {
   return mc().getActiveModelPaths().main;
 }
@@ -24,14 +24,6 @@ let statusItem;
 let wasReady = false;
 let chatProvider;
 let lastState = 'off';
-
-function checkServiceActive() {
-  return new Promise((resolve) => {
-    execFile('systemctl', ['--user', 'is-active', '--quiet', 'qwen-llm.service'], (err) => {
-      resolve(!err);
-    });
-  });
-}
 
 function checkModelReady() {
   return new Promise((resolve) => {
@@ -48,17 +40,21 @@ function checkModelReady() {
 }
 
 async function getState() {
-  const active = await checkServiceActive();
-  if (!active) return 'off';
-  if (wasReady) return 'ready';
   const ready = await checkModelReady();
-  return ready ? 'ready' : 'loading';
+  if (ready) return 'ready';
+  try {
+    const st = await runServerCtl(['status']);
+    if (st === 'ready') return 'ready';
+    if (st === 'on') return 'loading';
+  } catch {
+    /* server-control missing or failed */
+  }
+  return 'off';
 }
 
 function runToggle(args) {
-  return new Promise((resolve) => {
-    execFile(TOGGLE_BIN, args, () => resolve());
-  });
+  const sub = args && args[0] === 'off' ? 'off' : 'on';
+  return runServerCtl([sub]).then(() => {});
 }
 
 async function ensureServerForChat() {

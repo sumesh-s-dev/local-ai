@@ -10,6 +10,7 @@ const { TOOL_DEFS, isMutatingTool, executeTool } = require('./tools');
 const { PERMS_FILE, isModuleEnabled, loadPermsRaw } = require('./permissions');
 const { writeIdeContext, getPrimaryRoot, getWorkspaceLabel, readIdeContextFile } = require('./ide-context');
 const { mc, paths, apiUrl, apiParts, ensureLayout } = require('./llm-runtime');
+const { runServerCtl, openUrlInBrowser, pythonBin } = require('./platform');
 
 const P = paths();
 function activeModelId() {
@@ -657,7 +658,7 @@ class LocalAiAgentProvider {
           await this._openRunLog();
           break;
         case 'openChrome':
-          spawn('xdg-open', [`${localUrl()}`], { detached: true, stdio: 'ignore' }).unref();
+          openUrlInBrowser(`${localUrl()}`, true);
           break;
         case 'runShell':
           this._runInTerminal(msg.code);
@@ -884,27 +885,26 @@ class LocalAiAgentProvider {
   }
 
   _restartLlamaService() {
-    return new Promise((resolve) => {
-      execFile('systemctl', ['--user', 'restart', 'qwen-llm.service'], () => {
-        const poll = (left) => {
-          if (left <= 0) {
-            resolve(false);
-            return;
-          }
-          const req = http.get(`${localUrl()}/v1/models`, { timeout: 2500 }, (res) => {
-            res.resume();
-            if (res.statusCode === 200) resolve(true);
-            else setTimeout(() => poll(left - 1), 600);
-          });
-          req.on('error', () => setTimeout(() => poll(left - 1), 600));
-          req.on('timeout', () => {
-            req.destroy();
-            setTimeout(() => poll(left - 1), 600);
-          });
-        };
-        setTimeout(() => poll(90), 1200);
+    const poll = (left) =>
+      new Promise((resolve) => {
+        if (left <= 0) {
+          resolve(false);
+          return;
+        }
+        const req = http.get(`${localUrl()}/v1/models`, { timeout: 2500 }, (res) => {
+          res.resume();
+          if (res.statusCode === 200) resolve(true);
+          else setTimeout(() => resolve(poll(left - 1)), 600);
+        });
+        req.on('error', () => setTimeout(() => resolve(poll(left - 1)), 600));
+        req.on('timeout', () => {
+          req.destroy();
+          setTimeout(() => resolve(poll(left - 1)), 600);
+        });
       });
-    });
+    return runServerCtl(['restart'])
+      .then(() => poll(90))
+      .catch(() => poll(90));
   }
 
   async _applyModelSwitch(mainFile, mmprojFile, restart = true) {
@@ -918,7 +918,7 @@ class LocalAiAgentProvider {
     if (restart) {
       this._post({ type: 'modelSwitchStatus', state: 'restarting' });
       const ok = await this._restartLlamaService();
-      if (!ok) throw new Error('Server restart timed out — check systemctl --user status qwen-llm');
+      if (!ok) throw new Error('Server restart timed out — run server-control.js restart or start llama-server');
       this._caps = { context: 24576, vision: true };
       await this._fetchCapabilities();
       this._pushStatus();
@@ -2121,7 +2121,7 @@ Browser: open_browser (browser=chrome when asked). WhatsApp: open_whatsapp + ${P
     if (this._sttWarming) return this._sttWarming;
     if (fs.existsSync(STT_PY)) {
       this._sttWarming = new Promise((resolve) => {
-        const proc = spawn('python3', [STT_PY], { stdio: ['pipe', 'pipe', 'pipe'] });
+        const proc = spawn(pythonBin(), [STT_PY], { stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
         let done = false;
         const finish = (ok) => {
           if (done) return;
@@ -2237,9 +2237,9 @@ Browser: open_browser (browser=chrome when asked). WhatsApp: open_whatsapp + ${P
     }
     return new Promise((resolve, reject) => {
       execFile(
-        'python3',
+        pythonBin(),
         ['-c', 'import sys; from stt_core import transcribe_file; print(transcribe_file(sys.argv[1]))', wavPath],
-        { cwd: P.root, timeout: 120000, maxBuffer: 1024 * 1024 },
+        { cwd: P.root, timeout: 120000, maxBuffer: 1024 * 1024, windowsHide: true },
         (err, stdout) => {
           if (err) reject(err);
           else resolve(String(stdout || '').trim());

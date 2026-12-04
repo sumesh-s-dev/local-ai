@@ -15,7 +15,7 @@ for DEST in \
   "$HOME/.antigravity-ide/extensions/local.qwen-llm-toggle-1.0.0"
 do
   if [[ -d "$DEST" ]]; then
-    cp -a "$SRC/extension.js" "$SRC/package.json" "$SRC/permissions.js" "$SRC/ide-context.js" "$SRC/agent-provider.js" "$DEST/"
+    cp -a "$SRC/extension.js" "$SRC/package.json" "$SRC/permissions.js" "$SRC/ide-context.js" "$SRC/agent-provider.js" "$SRC/platform.js" "$DEST/"
     ROOT="$(cd "$(dirname "$0")" && pwd)"
     [[ -f "$ROOT/model-config.js" ]] && cp -a "$ROOT/model-config.js" "$DEST/"
     if [[ -f "$SRC/tools.js" ]]; then cp -a "$SRC/tools.js" "$DEST/"; fi

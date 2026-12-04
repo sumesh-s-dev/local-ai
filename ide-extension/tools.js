@@ -4,6 +4,7 @@ const { exec, execFileSync, spawn } = require('child_process');
 const { isModuleEnabled } = require('./permissions');
 
 const { paths } = require('./llm-runtime');
+const { openUrlInBrowser } = require('./platform');
 const WA_CONTACTS_FILE = paths().wa;
 
 function loadWaContacts() {
@@ -38,25 +39,6 @@ function normalizePhone(phone) {
   return digits;
 }
 
-function openUrlInBrowser(url, preferChrome) {
-  const u = String(url);
-  if (!/^https?:\/\//i.test(u)) return 'Error: URL must start with http:// or https://';
-  if (preferChrome) {
-    for (const bin of ['google-chrome-stable', 'google-chrome', 'chromium', 'chromium-browser']) {
-      try {
-        execFileSync('which', [bin], { stdio: 'ignore' });
-        const child = spawn(bin, [u], { detached: true, stdio: 'ignore' });
-        child.unref();
-        return `Opened in ${bin}`;
-      } catch {
-        /* try next */
-      }
-    }
-  }
-  const child = spawn('xdg-open', [u], { detached: true, stdio: 'ignore' });
-  child.unref();
-  return preferChrome ? 'Opened in default browser (Chrome not found)' : 'Opened in browser';
-}
 
 const IGNORE_DIRS = new Set([
   'node_modules',
