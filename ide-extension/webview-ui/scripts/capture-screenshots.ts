@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(__dirname, '..', '..', '..', 'docs', 'screenshots');
-const BASE = 'http://127.0.0.1:5173';
+const BASE = 'http://localhost:5173';
 
 const shots = [
   { file: '01-chat-idle.png', scene: 'idle', wait: 500 },
@@ -15,6 +15,7 @@ const shots = [
   { file: '04-settings-models.png', scene: 'models', wait: 800 },
   { file: '05-agent-running-queue.png', scene: 'running', wait: 700 },
   { file: '06-context-meter.png', scene: 'context', wait: 1000 },
+  { file: '07-review-file-changes.png', scene: 'review', wait: 900 },
 ] as const;
 
 async function main() {

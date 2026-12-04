@@ -117,6 +117,35 @@ const scenes = {
       document.querySelector('.ctx-meter')?.click();
     }, 400);
   },
+  review() {
+    scenes.chat();
+    fire({
+      type: 'loadChat',
+      activeId: 'demo',
+      items: [
+        { kind: 'user', text: 'Implement cookies — move auth out of localStorage.' },
+        {
+          kind: 'ai',
+          content: 'I updated **auth** to use httpOnly cookies and adjusted the login flow.',
+        },
+        {
+          kind: 'file_edit',
+          status: 'ok',
+          path: 'src/utils/authTokenService.js',
+          added: ['document.cookie = buildSessionCookie(token);'],
+          removed: ['localStorage.setItem(TOKEN_KEY, token);'],
+        },
+      ],
+    });
+    fire({
+      type: 'fileChanges',
+      files: [
+        { path: 'src/utils/authTokenService.js', added: 8, removed: 3 },
+        { path: 'src/config/baseUrls.js', added: 2, removed: 0 },
+      ],
+    });
+    fire({ type: 'undoState', canUndo: true, canRedo: false });
+  },
 };
 
 export function maybeRunScreenshotHarness() {
