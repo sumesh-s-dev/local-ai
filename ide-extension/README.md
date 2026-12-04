@@ -1,4 +1,4 @@
-# Local AI 2026 Edition
+# Local AI 2027 Edition
 
 **Publisher:** [sumesh-s-dev](https://github.com/sumesh-s-dev) · **Author:** [S Sumesh](https://github.com/sumesh-s-dev)
 

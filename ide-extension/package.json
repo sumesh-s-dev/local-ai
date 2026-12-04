@@ -1,8 +1,8 @@
 {
   "name": "qwen-llm-toggle",
-  "displayName": "Local AI 2026 Edition",
+  "displayName": "Local AI 2027 Edition",
   "description": "Local agent sidebar — tools, file review, models UI, llama-server. No telemetry.",
-  "version": "2026.4.7",
+  "version": "2027.1.0",
   "keywords": [
     "ai",
     "llm",

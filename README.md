@@ -105,4 +105,4 @@ PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/google-chrome-stable npm run screen
 
 Created and maintained by **[S Sumesh](https://github.com/sumesh-s-dev)**.
 
-MIT © 2026 [sumesh-s-dev](https://github.com/sumesh-s-dev)
+MIT © 2027 [sumesh-s-dev](https://github.com/sumesh-s-dev)

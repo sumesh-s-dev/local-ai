@@ -1,5 +1,9 @@
 # Change Log
 
+## 2027.1.0
+
+- Rebrand display name to **Local AI 2027 Edition** (config schema version 2027)
+
 ## 2026.4.7
 
 - Marketplace packaging (`.vscodeignore`, icon PNG, prepackage, GitHub publish workflow)

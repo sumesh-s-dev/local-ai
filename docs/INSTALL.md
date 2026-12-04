@@ -105,7 +105,7 @@ Override with env: `LLM_ROOT=/path/to/local-ai`.
 |-------|--------|
 | Publisher | **sumesh-s-dev** |
 | Author | **S Sumesh** |
-| Name in Extensions list | **Local AI 2026 Edition** |
+| Name in Extensions list | **Local AI 2027 Edition** |
 
 If you see an old copy published as `local`, disable it and keep the **sumesh-s-dev** entry.
 

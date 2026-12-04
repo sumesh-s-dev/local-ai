@@ -33,7 +33,7 @@ function writeIdeContext() {
     activeRelative = path.relative(primary, ed.document.uri.fsPath);
   }
   const ctx = {
-    version: 2026,
+    version: 2027,
     host: vscode.env.appName || 'IDE',
     roots: folders.map((f) => ({ path: f.uri.fsPath, name: f.name })),
     primaryRoot: primary,

@@ -43,7 +43,7 @@ Extension id: **`sumesh-s-dev.qwen-llm-toggle`** · package folder: `ide-extensi
    npm run package:extension   # optional smoke test → ide-extension/*.vsix
    ```
 3. Publish:
-   - **CI:** `git tag ext-v2026.4.6 && git push origin ext-v2026.4.6`  
+   - **CI:** `git tag ext-v2027.1.0 && git push origin ext-v2027.1.0`  
      or **workflow_dispatch** on **Publish extension**.
    - **Local:** `npm run publish:extension` (requires `VSCE_PAT`).
 

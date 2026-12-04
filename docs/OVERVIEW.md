@@ -28,7 +28,7 @@ A **sidebar agent** for VS Code–compatible editors (Cursor, VS Code, VSCodium,
 
 | Field | Value |
 |-------|--------|
-| Display name | Local AI 2026 Edition |
+| Display name | Local AI 2027 Edition |
 | Publisher | **sumesh-s-dev** |
 | Author | **S Sumesh** |
 | ID | `sumesh-s-dev.qwen-llm-toggle` |
