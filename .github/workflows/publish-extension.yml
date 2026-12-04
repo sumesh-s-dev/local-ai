@@ -24,9 +24,9 @@ jobs:
       - name: Install and build
         run: |
           npm ci
-          cd ide-extension && npm ci
-          cd ide-extension/webview-ui && npm ci
-          cd "$GITHUB_WORKSPACE" && npm run build
+          npm ci --prefix ide-extension
+          npm ci --prefix ide-extension/webview-ui
+          npm run build
       - name: Prepackage and VSIX
         run: |
           node ide-extension/scripts/prepackage.mjs
@@ -52,9 +52,9 @@ jobs:
       - name: Build extension
         run: |
           npm ci
-          cd ide-extension && npm ci
-          cd ide-extension/webview-ui && npm ci
-          cd "$GITHUB_WORKSPACE" && npm run build
+          npm ci --prefix ide-extension
+          npm ci --prefix ide-extension/webview-ui
+          npm run build
           node ide-extension/scripts/prepackage.mjs
       - name: Publish to Visual Studio Marketplace
         working-directory: ide-extension
