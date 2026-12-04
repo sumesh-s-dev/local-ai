@@ -1,25 +1,14 @@
 # Contributing to Local AI
 
-## `main` is protected
+**Maintainer (`sumesh-s-dev`):** you can push and merge directly to `main` (branch protection is off).
 
-**No direct pushes or merges to `main`.** All changes go through a pull request.
+## Optional PR workflow (forks / bigger changes)
 
-1. Branch from `main`: `git checkout -b your-name/short-description`
-2. Commit your work.
-3. Open a PR on GitHub: **sumesh-s-dev/local-ai**
-4. Wait for **at least one approving review** (maintainer approval).
-5. Merge via GitHub after approval (squash or merge commit — your choice on the PR).
+1. Branch from `main`: `git checkout -b short-description`
+2. Commit, push, open a PR on GitHub if you want review before merge.
+3. Merge on GitHub or locally after review.
 
-Branch protection on `main`:
-
-- Pull request required before merge
-- 1 approving review required
-- Stale reviews dismissed on new pushes
-- Conversation must be resolved before merge
-- Force push and branch delete disabled
-- Rules apply to admins too (`enforce_admins`)
-
-## Local build before opening a PR
+## Before you push
 
 ```bash
 npm install
