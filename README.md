@@ -2,7 +2,9 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Local **agent sidebar** for Cursor / VS Code — one stack: **Node extension + React 19 (Vite 7, Tailwind 4)** and **llama.cpp** on your machine.
+Local **agent sidebar** for Cursor / VS Code — **TypeScript** extension + **React 19 (TSX, Vite 7, Tailwind 4)** and **llama.cpp** on your machine.
+
+Developers: see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 https://github.com/sumesh-s-dev/local-ai
 
@@ -30,9 +32,10 @@ https://github.com/sumesh-s-dev/local-ai
 git clone https://github.com/sumesh-s-dev/local-ai.git
 cd local-ai
 cp local-ai-models.example.json local-ai-models.json
-bash setup-local-ai.sh
-bash install-ide-extension.sh
+bash setup-local-ai.sh   # builds TS + installs extension
 ```
+
+Re-install after pulling changes: `bash install-ide-extension.sh` (runs `npm run build`).
 
 **Windows (PowerShell)**
 
@@ -63,9 +66,10 @@ Optional mic: `pip install -r requirements-stt.txt` (Python + ffmpeg).
 
 | Part | Stack |
 |------|--------|
-| `ide-extension/` | VS Code/Cursor extension (Node) |
-| `ide-extension/webview-ui/` | React 19 + Vite + Tailwind |
-| `model-config.js`, `server-control.js`, `run_server.sh`, `run_server.ps1` | llama.cpp wiring |
+| `ide-extension/src/` | Extension host (TypeScript → `out/`) |
+| `ide-extension/webview-ui/src/` | React 19 TSX + Vite + Tailwind |
+| `ts/` | Server/config scripts (compile to root `.js`) |
+| `run_server.sh`, `run_server.ps1` | Optional shell wrappers |
 
 No Rust, no separate HTML app — UI is the webview build only.
 

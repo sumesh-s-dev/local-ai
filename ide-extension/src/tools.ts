@@ -508,3 +508,5 @@ async function executeTool(name, args, root, vscode, toolCtx) {
 }
 
 module.exports = { TOOL_DEFS, isMutatingTool, executeTool };
+
+export {};

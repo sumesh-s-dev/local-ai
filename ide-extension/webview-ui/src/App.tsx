@@ -1,6 +1,7 @@
+// @ts-nocheck
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { post } from './vscode.js';
+import { post } from './vscode';
 
 const DEFAULT_SETTINGS = {
   permissionsGranted: true,

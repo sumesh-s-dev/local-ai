@@ -2,7 +2,7 @@
   "name": "qwen-llm-toggle",
   "displayName": "Local AI 2026 Edition",
   "description": "Local AI — React sidebar agent, tools, llama-server",
-  "version": "2026.3.1",
+  "version": "2026.4.0",
   "publisher": "local",
   "engines": {
     "vscode": "^1.80.0"
@@ -15,7 +15,11 @@
     "onStartupFinished",
     "onView:localAi.chatView"
   ],
-  "main": "./extension.js",
+  "main": "./out/extension.js",
+  "scripts": {
+    "compile": "tsc -p .",
+    "watch": "tsc -p . -w"
+  },
   "contributes": {
     "viewsContainers": {
       "activitybar": [
@@ -103,5 +107,10 @@
         }
       ]
     }
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "@types/vscode": "^1.80.0",
+    "typescript": "^5.9.3"
   }
 }

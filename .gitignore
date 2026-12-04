@@ -8,6 +8,8 @@ models/**
 .tools/
 
 # Builds & deps
+build/
+ide-extension/out/
 node_modules/
 **/node_modules/
 ide-extension/webview-ui/dist/

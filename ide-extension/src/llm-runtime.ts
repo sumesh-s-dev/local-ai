@@ -21,6 +21,7 @@ function resolveLlmRoot() {
   if (fromUnix) return fromUnix;
   const candidates = [
     path.join(os.homedir(), 'llm'),
+    path.resolve(path.join(__dirname, '..', '..')),
     path.resolve(path.join(__dirname, '..')),
   ];
   for (const c of candidates) {
@@ -102,3 +103,4 @@ function apiParts() {
 }
 
 module.exports = { resolveLlmRoot, mc, paths, apiUrl, apiParts, ensureLayout };
+export {};

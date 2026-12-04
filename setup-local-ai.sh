@@ -8,6 +8,11 @@ mkdir -p "$CONF_DIR" "$ROOT/models"
 echo "$ROOT" > "$CONF_DIR/llm-root"
 export LLM_ROOT="$ROOT"
 
+if [[ -f "$ROOT/package.json" ]]; then
+  echo "Building TypeScript (model-config, server-control, extension)…"
+  (cd "$ROOT" && (npm ci 2>/dev/null || npm install) && npm run build:root)
+fi
+
 node "$ROOT/model-config.js" json >/dev/null
 node -e "
 const fs=require('fs');

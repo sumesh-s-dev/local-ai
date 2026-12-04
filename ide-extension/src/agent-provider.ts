@@ -1,3 +1,4 @@
+// @ts-nocheck
 const vscode = require('vscode');
 const fs = require('fs');
 const path = require('path');
@@ -49,9 +50,14 @@ function appendRunLog(line) {
   } catch {}
 }
 const STT_PY = P.sttPy;
+function extensionRootDir() {
+  return path.basename(__dirname) === 'out' ? path.join(__dirname, '..') : __dirname;
+}
+
 function webviewDistDir() {
-  const installed = path.join(__dirname, 'webview-ui');
-  const source = path.join(__dirname, 'webview-ui', 'dist');
+  const extRoot = extensionRootDir();
+  const installed = path.join(extRoot, 'webview-ui');
+  const source = path.join(extRoot, 'webview-ui', 'dist');
   if (fs.existsSync(path.join(installed, 'index.html'))) return installed;
   if (fs.existsSync(path.join(source, 'index.html'))) return source;
   return source;
@@ -61,7 +67,7 @@ function htmlForWebview(webview) {
   const root = webviewDistDir();
   const indexPath = path.join(root, 'index.html');
   if (!fs.existsSync(indexPath)) {
-    const buildHint = path.join(__dirname, 'webview-ui');
+    const buildHint = path.join(extensionRootDir(), 'webview-ui');
     return `<html><body style="font-family:var(--vscode-font-family);padding:16px;color:var(--vscode-foreground)">
       <p>Webview not built. Run:</p>
       <pre>cd ${buildHint} && npm install && npm run build</pre>
@@ -557,7 +563,10 @@ class LocalAiAgentProvider {
     this._view = webviewView;
     webviewView.webview.options = {
       enableScripts: true,
-      localResourceRoots: [vscode.Uri.file(webviewDistDir()), vscode.Uri.file(__dirname)],
+      localResourceRoots: [
+        vscode.Uri.file(webviewDistDir()),
+        vscode.Uri.file(extensionRootDir()),
+      ],
     };
     webviewView.webview.html = htmlForWebview(webviewView.webview);
     webviewView.webview.onDidReceiveMessage((msg) => {
@@ -2313,3 +2322,4 @@ Browser: open_browser (browser=chrome when asked). WhatsApp: open_whatsapp + ${P
 }
 
 module.exports = { LocalAiAgentProvider };
+export {};

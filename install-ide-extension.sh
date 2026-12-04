@@ -1,13 +1,12 @@
 #!/usr/bin/env bash
-# Sync Local AI IDE extension (Vite React + Tailwind webview).
+# Build TypeScript extension + webview, sync into installed editor extensions.
 set -euo pipefail
-SRC="$(cd "$(dirname "$0")/ide-extension" && pwd)"
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+SRC="$ROOT/ide-extension"
 UI="$SRC/webview-ui"
 
-if [[ -f "$UI/package.json" ]]; then
-  echo "Building webview-ui (React + Tailwind)…"
-  (cd "$UI" && (npm ci 2>/dev/null || npm install) && npm run build)
-fi
+echo "Building Local AI (TypeScript)…"
+(cd "$ROOT" && (npm ci 2>/dev/null || npm install) && npm run build)
 
 for DEST in \
   "$HOME/.cursor/extensions/local.qwen-llm-toggle-1.0.0" \
@@ -15,16 +14,14 @@ for DEST in \
   "$HOME/.antigravity-ide/extensions/local.qwen-llm-toggle-1.0.0"
 do
   if [[ -d "$DEST" ]]; then
-    cp -a "$SRC/extension.js" "$SRC/package.json" "$SRC/permissions.js" "$SRC/ide-context.js" "$SRC/agent-provider.js" "$SRC/platform.js" "$DEST/"
-    ROOT="$(cd "$(dirname "$0")" && pwd)"
-    [[ -f "$ROOT/model-config.js" ]] && cp -a "$ROOT/model-config.js" "$DEST/"
-    if [[ -f "$SRC/tools.js" ]]; then cp -a "$SRC/tools.js" "$DEST/"; fi
-    if [[ -f "$SRC/llm-runtime.js" ]]; then cp -a "$SRC/llm-runtime.js" "$DEST/"; fi
-    if [[ -d "$SRC/media" ]]; then cp -a "$SRC/media" "$DEST/"; fi
-    rm -rf "$DEST/webview-ui" "$DEST/webview"
+    cp -a "$SRC/package.json" "$DEST/"
+    rm -rf "$DEST/out" "$DEST/webview-ui" "$DEST/webview"
     rm -f "$DEST/webview.html" "$DEST/chat-provider.js"
+    rm -f "$DEST/"{extension,agent-provider,ide-context,llm-runtime,permissions,platform,tools}.js
+    cp -a "$SRC/out" "$DEST/out"
+    [[ -d "$SRC/media" ]] && cp -a "$SRC/media" "$DEST/"
     cp -a "$UI/dist" "$DEST/webview-ui"
-    echo "Updated $DEST (React webview)"
+    echo "Updated $DEST"
   fi
 done
 echo "Done. Reload Window → Local AI → Chat."

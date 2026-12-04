@@ -1,7 +1,7 @@
 const vscode = require('vscode');
 const http = require('http');
 const fs = require('fs');
-const { exec, execFile } = require('child_process');
+const { exec } = require('child_process');
 
 const { assertModule } = require('./permissions');
 const {
@@ -11,7 +11,7 @@ const {
 } = require('./ide-context');
 const { LocalAiAgentProvider } = require('./agent-provider');
 
-const { apiUrl, mc } = require('./llm-runtime');
+const { apiUrl, apiParts, mc } = require('./llm-runtime');
 const { runServerCtl } = require('./platform');
 function activeModelId() {
   return mc().getActiveModelPaths().main;
@@ -65,9 +65,10 @@ async function ensureServerForChat() {
   }
 }
 
-async function openIdeChat(prompt, opts = {}) {
+async function openIdeChat(prompt = null, opts = undefined) {
+  const o = opts || {};
   writeIdeContext();
-  if (!opts.skipPermCheck) {
+  if (!o.skipPermCheck) {
     const gate = assertModule('ide_bridge');
     if (!gate.ok) {
       vscode.window.showWarningMessage(gate.message);
@@ -129,7 +130,7 @@ function activate(context) {
 
   context.subscriptions.push(
     vscode.commands.registerCommand('localAi.openPermissions', async () => {
-      await openIdeChat(null, { skipPermCheck: true });
+      await openIdeChat(undefined, { skipPermCheck: true });
       chatProvider?.openSettings();
     }),
     vscode.commands.registerCommand('localAi.openNative', () => openIdeChat()),
@@ -206,10 +207,11 @@ function activate(context) {
           max_tokens: 64,
           temperature: 0.3,
         });
+        const { host, port } = apiParts();
         const req = http.request(
           {
-            hostname: '127.0.0.1',
-            port: 8081,
+            hostname: host,
+            port,
             path: '/v1/chat/completions',
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body) },
@@ -249,3 +251,4 @@ function activate(context) {
 function deactivate() {}
 
 module.exports = { activate, deactivate };
+export {};

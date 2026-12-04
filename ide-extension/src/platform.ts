@@ -1,6 +1,6 @@
 /** OS helpers — Windows, Linux, macOS. */
 const path = require('path');
-const { spawn, execFile } = require('child_process');
+const { spawn, execFile } = require('child_process'); // execFile: runServerCtl
 const { paths } = require('./llm-runtime');
 
 function pythonBin() {
@@ -64,23 +64,12 @@ function openUrlInBrowser(url, preferChrome) {
   return 'Could not open browser';
 }
 
-function browserExists(bin) {
-  return new Promise((resolve) => {
-    if (process.platform === 'win32') {
-      resolve(false);
-      return;
-    }
-    const check = process.platform === 'win32' ? 'where' : 'which';
-    execFile(check, [bin], { windowsHide: true }, (err) => resolve(!err));
-  });
-}
-
 module.exports = {
   pythonBin,
   runServerCtl,
   openUrlInBrowser,
-  browserExists,
   isWin: process.platform === 'win32',
   isLinux: process.platform === 'linux',
   isMac: process.platform === 'darwin',
 };
+export {};

@@ -46,3 +46,4 @@ function assertModule(moduleId) {
 }
 
 module.exports = { PERMS_FILE, isModuleEnabled, assertModule, loadPermsRaw };
+export {};
