@@ -13,14 +13,13 @@ node_modules/
 ide-extension/webview-ui/dist/
 target/
 **/target/
+crates/
 .venv/
 __pycache__/
 *.pyc
 
-# Native binaries
-bin/llama-*
-bin/local-ai*
-bin/vulkan/
+# Local llama / tool binaries (build or install yourself)
+bin/
 
 # Personal / runtime (keep examples in repo)
 chat-sessions.json

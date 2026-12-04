@@ -20,7 +20,6 @@ function localUrl() {
 }
 const CHATS_FILE = P.chats;
 const SETTINGS_FILE = P.settings;
-const MICROTASKS_FILE = P.microtasks;
 /** Append-only trace while the agent is running (rotates at 3MB). */
 const RUN_LOG_FILE = P.runLog;
 const RUN_LOG_MAX_BYTES = 3 * 1024 * 1024;
@@ -48,7 +47,6 @@ function appendRunLog(line) {
     fs.appendFileSync(RUN_LOG_FILE, `[${new Date().toISOString()}] ${line}\n`, 'utf8');
   } catch {}
 }
-const STT_RUST = P.sttRust;
 const STT_PY = P.sttPy;
 function webviewDistDir() {
   const installed = path.join(__dirname, 'webview-ui');
@@ -667,20 +665,6 @@ class LocalAiAgentProvider {
         case 'insertCode':
           this._insertCode(msg.code);
           break;
-        case 'getTasks':
-          this._pushTasks();
-          break;
-        case 'saveTasks':
-          writeJson(MICROTASKS_FILE, { tasks: msg.tasks || [] });
-          this._pushTasks();
-          break;
-        case 'runTasksNow':
-          this._post({
-            type: 'tasksData',
-            tasks: readJson(MICROTASKS_FILE, { tasks: [] }).tasks || [],
-            logs: 'Background microtasks are paused in sidebar mode.',
-          });
-          break;
         case 'getModels':
           await this._pushModelsData();
           break;
@@ -771,7 +755,6 @@ class LocalAiAgentProvider {
     this._pushChats();
     this._loadActiveChatUi();
     this._pushUndoState();
-    this._pushTasks();
     this._post({
       type: 'captureHint',
       preferSystemMic: process.platform === 'linux',
@@ -1149,11 +1132,6 @@ Browser: open_browser (browser=chrome when asked). WhatsApp: open_whatsapp + ${P
     const canUndo = !!(sess && sess.undoStack?.length);
     const canRedo = !!(sess && sess.redoStack?.length);
     this._post({ type: 'undoState', canUndo, canRedo });
-  }
-
-  _pushTasks() {
-    const mt = readJson(MICROTASKS_FILE, { tasks: [], logs: '' });
-    this._post({ type: 'tasksData', tasks: mt.tasks || [], logs: mt.logs || '' });
   }
 
   _newChat() {
@@ -2135,48 +2113,12 @@ Browser: open_browser (browser=chrome when asked). WhatsApp: open_whatsapp + ${P
   }
 
   _hasSttBackend() {
-    return fs.existsSync(STT_RUST) || fs.existsSync(STT_PY);
+    return fs.existsSync(STT_PY);
   }
 
   _ensureSttWorker() {
     if (this._sttReady && this._sttProc?.stdin?.writable) return Promise.resolve(true);
     if (this._sttWarming) return this._sttWarming;
-    if (fs.existsSync(STT_RUST)) {
-      this._sttWarming = new Promise((resolve) => {
-        const proc = spawn(STT_RUST, [], { stdio: ['pipe', 'pipe', 'pipe'] });
-        let done = false;
-        const finish = (ok) => {
-          if (done) return;
-          done = true;
-          this._sttWarming = null;
-          if (ok) {
-            this._sttProc = proc;
-            this._sttReady = true;
-          } else {
-            try {
-              proc.kill();
-            } catch {}
-          }
-          resolve(ok);
-        };
-        const onErr = (buf) => {
-          const chunk = String(buf);
-          if (chunk.includes('FAILED')) finish(false);
-          if (chunk.includes('READY')) finish(true);
-        };
-        proc.stderr.on('data', onErr);
-        proc.on('error', () => finish(false));
-        proc.on('exit', (code) => {
-          if (this._sttProc === proc) {
-            this._sttProc = null;
-            this._sttReady = false;
-          }
-          if (!done && code !== 0) finish(false);
-        });
-        setTimeout(() => finish(false), 120000);
-      });
-      return this._sttWarming;
-    }
     if (fs.existsSync(STT_PY)) {
       this._sttWarming = new Promise((resolve) => {
         const proc = spawn('python3', [STT_PY], { stdio: ['pipe', 'pipe', 'pipe'] });
@@ -2221,57 +2163,9 @@ Browser: open_browser (browser=chrome when asked). WhatsApp: open_whatsapp + ${P
       this._post({ type: 'sttReady', ok: false, engine: 'none' });
       return;
     }
-    this._post({
-      type: 'sttReady',
-      ok: true,
-      engine: fs.existsSync(STT_RUST) ? 'rust' : 'python',
-      warming: true,
-    });
+    this._post({ type: 'sttReady', ok: true, engine: 'python', warming: true });
     const ok = await this._ensureSttWorker();
-    this._post({
-      type: 'sttReady',
-      ok: ok || fs.existsSync(STT_RUST),
-      engine: fs.existsSync(STT_RUST) ? 'rust' : ok ? 'python' : 'none',
-      warming: false,
-    });
-  }
-
-  _transcribeRustOnce(wavPath) {
-    return new Promise((resolve, reject) => {
-      if (!fs.existsSync(STT_RUST)) {
-        reject(new Error('Missing local STT binary'));
-        return;
-      }
-      const proc = spawn(STT_RUST, [], { stdio: ['pipe', 'pipe', 'pipe'] });
-      let out = '';
-      let sent = false;
-      const failTimer = setTimeout(() => {
-        try {
-          proc.kill();
-        } catch {}
-        reject(new Error('STT startup timed out (~2 min on first load)'));
-      }, 130000);
-      proc.stderr.on('data', (d) => {
-        if (!sent && String(d).includes('READY') && proc.stdin.writable) {
-          sent = true;
-          proc.stdin.write(`${wavPath}\n`);
-        }
-      });
-      proc.stdout.on('data', (d) => {
-        out += d;
-      });
-      proc.on('error', (err) => {
-        clearTimeout(failTimer);
-        reject(err);
-      });
-      proc.on('close', (code) => {
-        clearTimeout(failTimer);
-        const text = out.trim();
-        if (text) resolve(text);
-        else if (code === 0) resolve('');
-        else reject(new Error('STT returned no text'));
-      });
-    });
+    this._post({ type: 'sttReady', ok, engine: ok ? 'python' : 'none', warming: false });
   }
 
   async _transcribeBlob(dataUrl) {
@@ -2341,7 +2235,6 @@ Browser: open_browser (browser=chrome when asked). WhatsApp: open_whatsapp + ${P
         });
       });
     }
-    if (fs.existsSync(STT_RUST)) return this._transcribeRustOnce(wavPath);
     return new Promise((resolve, reject) => {
       execFile(
         'python3',

@@ -1,0 +1,3 @@
+# Optional voice input only: pip install -r requirements-stt.txt
+faster-whisper
+numpy

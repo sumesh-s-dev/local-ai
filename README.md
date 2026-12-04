@@ -1,58 +1,51 @@
 # Local AI
 
-[![Public](https://img.shields.io/github/repo-visibility/sumesh-s-dev/local-ai)](https://github.com/sumesh-s-dev/local-ai)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**Local agent sidebar** for Cursor / VS Code — chat, tools, file edits, **llama.cpp** on your machine.
+Local **agent sidebar** for Cursor / VS Code — one stack: **Node extension + React 19 (Vite 7, Tailwind 4)** and **llama.cpp** on your machine.
 
-**Demo:** [sumesh-s-dev.github.io/local-ai](https://sumesh-s-dev.github.io/local-ai/) · **Source:** [github.com/sumesh-s-dev/local-ai](https://github.com/sumesh-s-dev/local-ai)
+https://github.com/sumesh-s-dev/local-ai
 
-![Agent chat with file edit](docs/screenshots/02-agent-file-edit.png)
+![Agent + file edit](docs/screenshots/02-agent-file-edit.png)
 
 ## Screenshots
 
-| New chat | Agent + file edit |
+| New chat | Agent + edit |
 |:---:|:---:|
 | ![Idle](docs/screenshots/01-chat-idle.png) | ![Edit](docs/screenshots/02-agent-file-edit.png) |
 
-| Setup (this PC) | Models (live API) |
+| Setup | Models (live API) |
 |:---:|:---:|
 | ![Setup](docs/screenshots/03-settings-setup.png) | ![Models](docs/screenshots/04-settings-models.png) |
 
-| Running + queue | Context meter |
+| Running + queue | Context |
 |:---:|:---:|
 | ![Running](docs/screenshots/05-agent-running-queue.png) | ![Context](docs/screenshots/06-context-meter.png) |
 
-## Quick start
+## Install
 
 ```bash
 git clone https://github.com/sumesh-s-dev/local-ai.git
 cd local-ai
 cp local-ai-models.example.json local-ai-models.json
 bash setup-local-ai.sh
-# Put .gguf files in models/ · start llama-server (run_server.sh / systemd)
 bash install-ide-extension.sh
 ```
 
-Reload the editor → **Local AI** sidebar → **Settings → Setup** → server on → **Models** → pick a model.
+Put `.gguf` files in `models/`, start **llama-server** (`run_server.sh` or your systemd unit), reload the editor, open **Local AI**.
 
-## Requirements
+Optional mic: `pip install -r requirements-stt.txt` (Python + ffmpeg).
 
-- Linux, **Node 20+**, **llama.cpp** server (default `http://127.0.0.1:8081`)
-- GGUF weights in `models/` (not in git)
+## What’s in the repo
 
-## Repo layout
+| Part | Stack |
+|------|--------|
+| `ide-extension/` | VS Code/Cursor extension (Node) |
+| `ide-extension/webview-ui/` | React 19 + Vite + Tailwind |
+| `model-config.js`, `run_server.sh`, `qwen-toggle` | llama.cpp wiring |
 
-| Path | What |
-|------|------|
-| `ide-extension/` | Extension + React webview |
-| `model-config.js` | Paths & server config |
-| `model-catalog.json` | Download presets (editable) |
-| `run_server.sh` | Start llama-server |
-| `setup-local-ai.sh` / `install-ide-extension.sh` | Install |
+No Rust, no separate HTML app — UI is the webview build only.
 
-Regenerate UI screenshots (optional): `cd ide-extension/webview-ui && npm run dev` (terminal 1), then `npm run screenshots` (terminal 2).
-
-## License
+Regenerate screenshots: `cd ide-extension/webview-ui && npm run dev` then `npm run screenshots`.
 
 MIT

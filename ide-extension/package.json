@@ -1,8 +1,8 @@
 {
   "name": "qwen-llm-toggle",
   "displayName": "Local AI 2026 Edition",
-  "description": "Qwen 3.5 9B — React/Tailwind sidebar agent, permissions, llama-server toggle",
-  "version": "2026.2.6",
+  "description": "Local AI — React sidebar agent, tools, llama-server",
+  "version": "2026.3.0",
   "publisher": "local",
   "engines": {
     "vscode": "^1.80.0"
