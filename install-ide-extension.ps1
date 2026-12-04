@@ -17,6 +17,16 @@ Pop-Location
 function Install-To($Dest) {
   New-Item -ItemType Directory -Force -Path $Dest | Out-Null
   Copy-Item (Join-Path $Src "package.json") (Join-Path $Dest "package.json") -Force
+  foreach ($f in @("README.md", "CHANGELOG.md")) {
+    $p = Join-Path $Src $f
+    if (Test-Path $p) { Copy-Item $p (Join-Path $Dest $f) -Force }
+  }
+  $Shots = Join-Path $Root "docs\screenshots"
+  if (Test-Path $Shots) {
+    $ShotDest = Join-Path $Dest "media\screenshots"
+    New-Item -ItemType Directory -Force -Path $ShotDest | Out-Null
+    Copy-Item (Join-Path $Shots "*.png") $ShotDest -Force
+  }
   Remove-Item (Join-Path $Dest "out") -Recurse -Force -ErrorAction SilentlyContinue
   Remove-Item (Join-Path $Dest "webview-ui") -Recurse -Force -ErrorAction SilentlyContinue
   Copy-Item (Join-Path $Src "out") (Join-Path $Dest "out") -Recurse -Force

@@ -20,6 +20,13 @@ install_to() {
   local DEST="$1"
   mkdir -p "$DEST"
   cp -a "$SRC/package.json" "$DEST/"
+  for f in README.md CHANGELOG.md; do
+    [[ -f "$SRC/$f" ]] && cp -a "$SRC/$f" "$DEST/"
+  done
+  if [[ -d "$ROOT/docs/screenshots" ]]; then
+    mkdir -p "$DEST/media/screenshots"
+    cp -a "$ROOT/docs/screenshots/"*.png "$DEST/media/screenshots/"
+  fi
   rm -rf "$DEST/out" "$DEST/webview-ui" "$DEST/webview"
   rm -f "$DEST/webview.html" "$DEST/chat-provider.js"
   rm -f "$DEST/"{extension,agent-provider,ide-context,llm-runtime,permissions,platform,tools}.js

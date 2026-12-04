@@ -1,0 +1,17 @@
+# Change Log
+
+## 2026.4.6
+
+- Extension **Details** README with screenshots (install copies from repo `docs/screenshots/`)
+- Richer marketplace description; keywords and gallery banner
+
+## 2026.4.5
+
+- **Review agent file changes** — composer strip, `Local AI: Review Agent File Changes`, SCM/toolbar actions
+- Wider chat input and model chip
+
+## 2026.4.x
+
+- Publisher **sumesh-s-dev**; multi-IDE install script
+- TypeScript extension + React 19 TSX webview
+- Models UI, context meter, tool approval flow
