@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SERVICE="qwen-llm.service"
+URL="http://127.0.0.1:8081"
+CHROME_DIR="/home/knight/.local/share/qwen-llm-chrome"
+PID_FILE="/tmp/qwen-llm-chrome.pid"
+LOCK_FILE="/tmp/qwen-toggle.lock"
+
+exec 9>"$LOCK_FILE"
+flock -n 9 || exit 0
+
+notify() {
+  if command -v notify-send >/dev/null 2>&1; then
+    notify-send -a "Local AI" -t 2500 "$1" "$2" >/dev/null 2>&1 || true
+  fi
+}
+
+is_running() {
+  systemctl --user is-active --quiet "$SERVICE"
+}
+
+open_chrome() {
+  mkdir -p "$CHROME_DIR"
+  if pgrep -f "user-data-dir=$CHROME_DIR" >/dev/null 2>&1; then
+    return 0
+  fi
+  nohup google-chrome-stable \
+    --user-data-dir="$CHROME_DIR" \
+    --no-first-run \
+    --no-default-browser-check \
+    --app="$URL" \
+    --class=QwenLLM >/dev/null 2>&1 &
+  echo $! > "$PID_FILE"
+}
+
+close_chrome() {
+  if [ -f "$PID_FILE" ]; then
+    local pid
+    pid=$(cat "$PID_FILE" 2>/dev/null || true)
+    if [ -n "${pid:-}" ] && kill -0 "$pid" 2>/dev/null; then
+      kill "$pid" 2>/dev/null || true
+    fi
+    rm -f "$PID_FILE"
+  fi
+  pkill -f "user-data-dir=$CHROME_DIR" 2>/dev/null || true
+}
+
+wait_ready() {
+  for _ in $(seq 1 60); do
+    if curl -sf "$URL/v1/models" >/dev/null 2>&1; then
+      return 0
+    fi
+    sleep 0.5
+  done
+  return 1
+}
+
+cmd="${1:-toggle}"
+no_browser="${2:-}"
+
+case "$cmd" in
+  status)
+    if is_running; then echo "on"; else echo "off"; fi
+    ;;
+  on)
+    if ! is_running; then
+      notify "Local AI (Qwen 3.5 9B)" "Starting model in background..."
+      systemctl --user start "$SERVICE"
+    fi
+    wait_ready || true
+    if [ "$no_browser" != "--no-browser" ]; then
+      open_chrome
+    fi
+    notify "Local AI (Qwen 3.5 9B)" "Ready at $URL"
+    ;;
+  off)
+    close_chrome
+    if is_running; then
+      systemctl --user stop "$SERVICE"
+    fi
+    notify "Local AI (Qwen 3.5 9B)" "Stopped & tab closed (VRAM freed)"
+    ;;
+  open)
+    if ! is_running; then
+      "$0" on
+    else
+      open_chrome
+    fi
+    ;;
+  toggle)
+    if is_running; then
+      "$0" off
+    else
+      "$0" on "$no_browser"
+    fi
+    ;;
+  *)
+    echo "Usage: $0 {on|off|toggle|open|status} [--no-browser]"
+    exit 1
+    ;;
+esac

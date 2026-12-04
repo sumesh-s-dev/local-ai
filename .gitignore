@@ -1,0 +1,49 @@
+# GGUF weights (download locally)
+models/**
+!models/README.md
+!models/.gitkeep
+*.gguf
+
+# Local toolchains / vendored SDKs
+.tools/
+
+# Builds & deps
+node_modules/
+**/node_modules/
+ide-extension/webview-ui/dist/
+target/
+**/target/
+.venv/
+__pycache__/
+*.pyc
+
+# Native binaries
+bin/llama-*
+bin/local-ai*
+bin/vulkan/
+
+# Personal / runtime (keep examples in repo)
+chat-sessions.json
+chat-settings.json
+local-ai-models.json
+local-ai-permissions.json
+local-ai-run.log
+microtasks.log
+ide-context.json
+whatsapp-contacts.json
+.continue/
+
+# Secrets & local overrides
+.env
+.env.*
+*.pem
+*.key
+
+# OS / editor
+.DS_Store
+.idea/
+*.swp
+
+# Large logs
+*.log
+!docs/**

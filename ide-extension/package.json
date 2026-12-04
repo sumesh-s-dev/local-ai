@@ -1,0 +1,107 @@
+{
+  "name": "qwen-llm-toggle",
+  "displayName": "Local AI 2026 Edition",
+  "description": "Qwen 3.5 9B — React/Tailwind sidebar agent, permissions, llama-server toggle",
+  "version": "2026.2.6",
+  "publisher": "local",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "AI",
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onView:localAi.chatView"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "localAiContainer",
+          "title": "Local AI",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "localAiContainer": [
+        {
+          "type": "webview",
+          "id": "localAi.chatView",
+          "name": ""
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "localAi.openNative",
+        "title": "Open chat in sidebar",
+        "icon": "$(comment-discussion)"
+      },
+      {
+        "command": "localAi.openPermissions",
+        "title": "Permissions",
+        "icon": "$(shield)"
+      },
+      {
+        "command": "localAi.openChat",
+        "title": "Local AI: Open Chat"
+      },
+      {
+        "command": "localAi.toggle",
+        "title": "Toggle model ON/OFF",
+        "icon": "$(power)"
+      },
+      {
+        "command": "localAi.stop",
+        "title": "Stop model",
+        "icon": "$(debug-stop)"
+      },
+      {
+        "command": "localAi.explainSelection",
+        "title": "Local AI: Explain Selection"
+      },
+      {
+        "command": "localAi.fixSelection",
+        "title": "Local AI: Fix Selection"
+      },
+      {
+        "command": "localAi.fixDiagnostics",
+        "title": "Local AI: Fix File Errors"
+      },
+      {
+        "command": "localAi.generateCommit",
+        "title": "Local AI: Generate Commit Message",
+        "icon": "$(sparkle)"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "localAi.explainSelection",
+          "when": "editorHasSelection",
+          "group": "9_localAi@1"
+        },
+        {
+          "command": "localAi.fixSelection",
+          "when": "editorHasSelection",
+          "group": "9_localAi@2"
+        },
+        {
+          "command": "localAi.fixDiagnostics",
+          "group": "9_localAi@3"
+        }
+      ],
+      "scm/title": [
+        {
+          "command": "localAi.generateCommit",
+          "when": "scmProvider == git",
+          "group": "navigation"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Python: Chat Client",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/chat.py",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Python: Download Model",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/download_model.py",
+      "console": "integratedTerminal"
+    }
+  ]
+}

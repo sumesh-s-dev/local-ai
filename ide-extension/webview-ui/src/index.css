@@ -1,0 +1,877 @@
+@import 'tailwindcss';
+
+@layer base {
+  html,
+  body,
+  #root {
+    @apply m-0 h-full overflow-hidden;
+  }
+
+  #root {
+    @apply flex min-h-0 flex-col;
+  }
+
+  body {
+    font-family: var(--vscode-font-family);
+    font-size: var(--vscode-font-size, 13px);
+    line-height: 1.45;
+    @apply text-[var(--vscode-foreground)] bg-[var(--vscode-sideBar-background)];
+  }
+}
+
+@layer components {
+  .ide-chat {
+    @apply flex h-full min-h-0 flex-col overflow-visible bg-[var(--vscode-sideBar-background)];
+  }
+
+  /* 2018-style title bar */
+  .ide-topbar {
+    @apply flex h-[32px] shrink-0 items-center justify-between gap-1.5 border-b border-[var(--vscode-panel-border)] px-2;
+    background: var(--vscode-titleBar-activeBackground, var(--vscode-sideBar-background));
+  }
+
+  .ide-topbar-left {
+    @apply flex min-w-0 flex-1 items-center gap-1.5;
+  }
+
+  .crumb-icon-btn {
+    @apply flex h-[24px] w-[24px] shrink-0 cursor-pointer items-center justify-center border border-[var(--vscode-panel-border)] p-0 text-[var(--vscode-foreground)];
+    border-radius: 5px;
+    background: var(--vscode-input-background, var(--vscode-sideBar-background));
+  }
+
+  .crumb-icon-btn:hover {
+    background: var(--vscode-toolbar-hoverBackground);
+  }
+
+  .crumb-icon-svg {
+    @apply block shrink-0;
+    shape-rendering: geometricPrecision;
+  }
+
+  .ide-breadcrumb {
+    @apply flex min-w-0 flex-1 items-center gap-1 text-[11px] leading-none;
+  }
+
+  .crumb-part {
+    @apply min-w-0 truncate;
+  }
+
+  .crumb-folder {
+    @apply text-[var(--vscode-descriptionForeground)];
+    max-width: 42%;
+  }
+
+  .crumb-sep {
+    @apply shrink-0 opacity-45;
+  }
+
+  .crumb-chat {
+    @apply max-w-[52%] cursor-pointer truncate border-0 bg-transparent p-0 text-left font-normal text-[var(--vscode-foreground)] opacity-90 underline-offset-2 hover:opacity-100 hover:underline;
+  }
+
+  .crumb-meta {
+    @apply ml-1 shrink-0 text-[11px] text-[var(--vscode-descriptionForeground)];
+  }
+
+  .ide-toolbar {
+    @apply flex shrink-0 items-center gap-1;
+  }
+
+  .tb {
+    @apply cursor-pointer border border-[var(--vscode-panel-border)] bg-[var(--vscode-button-secondaryBackground,var(--vscode-input-background))] px-3 py-0.5 text-[11px] leading-[22px] text-[var(--vscode-foreground)] transition;
+    border-radius: 6px;
+  }
+
+  .tb-stop {
+    @apply border-[var(--vscode-inputValidation-errorBorder,var(--vscode-errorForeground))] px-3 text-[11px] font-normal leading-[22px] text-[var(--vscode-errorForeground)];
+    background: color-mix(in srgb, var(--vscode-errorForeground) 12%, transparent);
+  }
+
+  .tb-stop:hover {
+    background: color-mix(in srgb, var(--vscode-errorForeground) 22%, transparent);
+  }
+
+  .composer-running {
+    @apply cursor-pointer border-0 bg-transparent p-0 text-[10px] text-[var(--vscode-descriptionForeground)] underline-offset-2 hover:underline;
+  }
+
+  .composer-running::before {
+    content: '•';
+    @apply mr-0.5 text-[var(--vscode-errorForeground)];
+    animation: composer-pulse 1.2s ease-in-out infinite;
+  }
+
+  @keyframes composer-pulse {
+    0%,
+    100% {
+      opacity: 0.35;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
+  .chat-notice {
+    @apply text-center text-[11px] text-[var(--vscode-descriptionForeground)] opacity-80;
+  }
+
+  .tb:hover {
+    background: var(--vscode-toolbar-hoverBackground);
+  }
+
+  .tb:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .tb-recording,
+  .crumb-icon-recording {
+    @apply border-red-500/60 text-red-400;
+    background: color-mix(in srgb, red 10%, transparent);
+  }
+
+  .ide-feed {
+    @apply min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain px-2 py-2;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .feed-block {
+    @apply relative w-full max-w-full shrink-0 isolate;
+  }
+
+  .chat-hint {
+    @apply m-auto max-w-full py-8 text-center text-[11px] text-[var(--vscode-descriptionForeground)];
+  }
+
+  .chat-hint-cmd {
+    @apply mx-1 font-mono text-[var(--vscode-foreground)] opacity-80;
+  }
+
+  .chat-hint-sep {
+    @apply mx-0.5 opacity-50;
+  }
+
+  .ac-pop {
+    @apply border-b border-[var(--vscode-panel-border)] bg-[var(--vscode-editor-background,var(--vscode-input-background))];
+    max-height: 140px;
+    overflow-y: auto;
+  }
+
+  .ac-item {
+    @apply flex w-full cursor-pointer items-baseline gap-2 border-0 px-2 py-1 text-left;
+    background: transparent;
+    border-radius: 0;
+  }
+
+  .ac-item:hover,
+  .ac-item.active {
+    background: var(--vscode-list-hoverBackground);
+  }
+
+  .ac-label {
+    @apply font-mono text-[11px] text-[var(--vscode-foreground)];
+  }
+
+  .ac-desc {
+    @apply truncate text-[11px] text-[var(--vscode-descriptionForeground)];
+  }
+
+  .ide-composer-wrap {
+    @apply shrink-0 overflow-visible border-t border-[var(--vscode-panel-border)] p-2;
+    background: var(--vscode-editor-background, var(--vscode-sideBar-background));
+  }
+
+  .attach-strip {
+    @apply mb-1.5 flex max-h-[120px] flex-wrap items-end gap-2 overflow-y-auto overscroll-contain px-1;
+  }
+
+  .attach-thumb {
+    @apply relative shrink-0 overflow-hidden border border-[var(--vscode-panel-border)] bg-[var(--vscode-input-background)];
+    width: 86px;
+    height: 86px;
+    border-radius: 6px;
+  }
+
+  .attach-thumb-img {
+    @apply block h-full w-full object-cover;
+  }
+
+  .attach-thumb-remove {
+    @apply absolute right-0 top-0 cursor-pointer border-0 px-3 py-1 text-[11px] leading-none text-white;
+    border-radius: 0 0 0 3px;
+    background: rgba(0, 0, 0, 0.55);
+  }
+
+  .attach-thumb-remove:hover {
+    background: rgba(0, 0, 0, 0.75);
+  }
+
+  .attach-file {
+    @apply inline-flex max-w-[200px] items-center truncate border border-[var(--vscode-panel-border)] bg-[var(--vscode-badge-background)] px-3 py-1 text-[11px];
+    border-radius: 3px;
+  }
+
+  .attach-file-x {
+    @apply ml-2 cursor-pointer border-0 bg-transparent p-0 text-[11px] opacity-70;
+  }
+
+  .attach-status {
+    @apply self-center text-[11px] text-[var(--vscode-descriptionForeground)];
+  }
+
+  .ide-composer {
+    @apply overflow-visible border border-[var(--vscode-panel-border)] bg-[var(--vscode-input-background)];
+    border-radius: 3px;
+  }
+
+  .ide-composer-busy .ide-composer-bar {
+    @apply border-t-0 pt-0.5;
+  }
+
+  .queue-strip {
+    @apply flex flex-col gap-1 border-b border-[var(--vscode-panel-border)] px-2 py-1.5;
+  }
+
+  .queue-pill {
+    @apply flex min-h-[26px] items-center gap-1 border border-[var(--vscode-panel-border)] bg-[var(--vscode-sideBar-background)] px-2 py-0.5 text-[11px] text-[var(--vscode-descriptionForeground)];
+    border-radius: 4px;
+  }
+
+  .queue-pill-text {
+    @apply min-w-0 flex-1 truncate;
+  }
+
+  .queue-pill-remove {
+    @apply shrink-0 cursor-pointer border-0 bg-transparent p-0 text-[13px] leading-none opacity-60;
+    color: var(--vscode-foreground);
+  }
+
+  .queue-pill-remove:hover {
+    @apply opacity-100;
+  }
+
+  .composer-running-busy {
+    @apply mr-auto;
+  }
+
+  .ide-composer-input {
+    @apply w-full resize-none border-0 bg-transparent px-2 py-1.5 text-[12px] leading-snug text-[var(--vscode-input-foreground)] outline-none;
+    min-height: 36px;
+    max-height: 120px;
+  }
+
+  .ide-composer-input::placeholder {
+    color: var(--vscode-input-placeholderForeground, var(--vscode-descriptionForeground));
+  }
+
+  .ide-composer-bar {
+    @apply flex flex-wrap items-center gap-1 border-t border-[var(--vscode-panel-border)] px-2 py-1;
+  }
+
+  .ide-composer-actions {
+    @apply ml-auto flex shrink-0 items-center gap-1 overflow-visible;
+  }
+
+  .ctx-meter {
+    @apply relative inline-flex cursor-pointer select-none items-center gap-1 text-[11px] text-[var(--vscode-descriptionForeground)];
+  }
+
+  .ctx-meter.ctx-open {
+    color: var(--vscode-foreground);
+  }
+
+  .ctx-pct {
+    @apply min-w-[26px] text-right tabular-nums;
+  }
+
+  .ctx-ring {
+    @apply h-[13px] w-[13px] shrink-0;
+    transform: rotate(-90deg);
+  }
+
+  .ctx-ring circle {
+    fill: none;
+    stroke-width: 2.8;
+  }
+
+  .ctx-ring-bg {
+    stroke: var(--vscode-panel-border);
+  }
+
+  .ctx-ring-fg {
+    transition:
+      stroke-dashoffset 0.25s,
+      stroke 0.25s;
+  }
+
+  .ctx-pop-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 99998;
+    background: transparent;
+  }
+
+  .ctx-pop.ctx-pop-portal {
+    position: fixed;
+    z-index: 99999;
+    max-height: min(72vh, 420px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    pointer-events: auto;
+    border: 1px solid var(--vscode-panel-border);
+    padding: 10px;
+    font-size: 11px;
+    line-height: 1.35;
+    color: var(--vscode-foreground);
+    border-radius: 6px;
+    background: var(--vscode-editorWidget-background, var(--vscode-sideBar-background));
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
+
+  .ctx-pop.ctx-pop-measure {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .ctx-pop-title {
+    @apply font-medium;
+  }
+
+  .ctx-pop-row {
+    @apply flex items-center justify-between gap-2;
+  }
+
+  .ctx-pop-sub {
+    @apply mt-1 text-[11px] text-[var(--vscode-descriptionForeground)];
+  }
+
+  .ctx-stack-bar {
+    @apply mt-3 flex h-2 overflow-hidden;
+    border-radius: 3px;
+    background: var(--vscode-panel-border);
+  }
+
+  .ctx-stack-seg {
+    @apply h-full min-w-0;
+  }
+
+  .ctx-legend-row {
+    @apply mt-2 flex items-center gap-2 text-[11px];
+  }
+
+  .ctx-swatch {
+    @apply h-3 w-3 shrink-0;
+    border-radius: 2px;
+  }
+
+  .ctx-legend-label {
+    @apply min-w-0 flex-1 truncate text-[var(--vscode-descriptionForeground)];
+  }
+
+  .ctx-legend-n {
+    @apply shrink-0 font-mono text-[11px];
+  }
+
+  .ctx-compact-link {
+    @apply mt-3 w-full cursor-pointer border-0 bg-transparent p-0 text-left text-[11px] text-[var(--vscode-textLink-foreground)] underline-offset-2 hover:underline;
+  }
+
+  .ide-composer-wrap .file-changes {
+    @apply mb-3 flex items-start justify-between gap-3 border border-[var(--vscode-panel-border)] px-4 py-3 text-[11px];
+    border-radius: 5px;
+    background: var(--vscode-editor-background, var(--vscode-input-background));
+  }
+
+  .file-changes-details {
+    @apply min-w-0 flex-1;
+  }
+
+  .file-changes-details > summary {
+    @apply cursor-pointer list-none font-medium text-[var(--vscode-foreground)];
+  }
+
+  .file-changes-details > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .file-changes-details > summary::before {
+    content: '› ';
+    color: var(--vscode-descriptionForeground);
+  }
+
+  .file-changes-details[open] > summary::before {
+    content: '⌄ ';
+  }
+
+  .fc-list {
+    @apply mt-1 flex max-h-[180px] flex-col gap-0.5 overflow-y-auto;
+  }
+
+  .fc-row {
+    @apply flex w-full cursor-pointer items-center justify-between gap-3 border-0 bg-transparent px-1 py-1 text-left font-mono text-[11px] text-[var(--vscode-descriptionForeground)] hover:bg-[var(--vscode-list-hoverBackground)] hover:text-[var(--vscode-foreground)];
+    border-radius: 3px;
+  }
+
+  .fc-row-name {
+    @apply min-w-0 flex-1;
+  }
+
+  .fc-row-stats {
+    @apply flex shrink-0 items-center gap-1;
+  }
+
+  .fc-add {
+    color: #7ee8a8;
+  }
+
+  .fc-del {
+    color: #f0a88a;
+  }
+
+  .file-edit-card {
+    @apply w-full overflow-hidden border border-[var(--vscode-panel-border)] text-[11px];
+    border-radius: 5px;
+    background: var(--vscode-editor-background, var(--vscode-sideBar-background));
+  }
+
+  .file-edit-hunk {
+    @apply border-t border-[var(--vscode-panel-border)];
+  }
+
+  .file-edit-head {
+    @apply flex w-full cursor-pointer items-center gap-2 border-0 px-2 py-1.5 text-left font-mono;
+    background: var(--vscode-sideBar-background);
+    color: var(--vscode-foreground);
+  }
+
+  .file-edit-head:hover {
+    background: var(--vscode-list-hoverBackground);
+  }
+
+  .file-edit-name {
+    @apply min-w-0 flex-1 truncate font-medium;
+  }
+
+  .file-edit-stats {
+    @apply flex shrink-0 items-center gap-1;
+  }
+
+  .file-edit-open {
+    @apply shrink-0 text-[10px] text-[var(--vscode-textLink-foreground)];
+  }
+
+  .file-edit-diff {
+    @apply m-0 max-h-[220px] overflow-auto overscroll-contain border-t border-[var(--vscode-panel-border)] px-0 py-1 font-mono text-[10px] leading-relaxed;
+    background: var(--vscode-textCodeBlock-background, rgba(0, 0, 0, 0.15));
+  }
+
+  .file-edit-line {
+    @apply flex gap-1 px-2 whitespace-pre-wrap break-all;
+  }
+
+  .file-edit-gutter {
+    @apply shrink-0 w-3 select-none opacity-60;
+  }
+
+  .file-edit-line-del {
+    background: rgba(240, 80, 80, 0.12);
+    color: #f0a8a0;
+  }
+
+  .file-edit-line-add {
+    background: rgba(80, 200, 120, 0.12);
+    color: #9ee8b8;
+  }
+
+  .file-edit-more {
+    @apply px-2 py-1 text-[10px] text-[var(--vscode-descriptionForeground)];
+  }
+
+  .fc-actions {
+    @apply flex shrink-0 items-center gap-2;
+  }
+
+  .link-btn {
+    @apply cursor-pointer border-0 bg-transparent p-0 text-[11px] text-[var(--vscode-descriptionForeground)] hover:text-[var(--vscode-foreground)] disabled:cursor-default disabled:opacity-45;
+  }
+
+  .btn-review {
+    @apply cursor-pointer border border-[var(--vscode-panel-border)] px-4 py-1 text-[11px] text-[var(--vscode-foreground)] hover:bg-[var(--vscode-toolbar-hoverBackground)] disabled:cursor-default disabled:opacity-45;
+    border-radius: 3px;
+  }
+
+  .ide-select {
+    @apply cursor-pointer border border-[var(--vscode-panel-border)] bg-[var(--vscode-dropdown-background,var(--vscode-input-background))] px-2 py-0.5 text-[11px] text-[var(--vscode-foreground)] outline-none;
+    border-radius: 6px;
+    height: 24px;
+    max-width: 5.75rem;
+  }
+
+  .btn-send {
+    @apply flex h-[24px] min-w-[24px] cursor-pointer items-center justify-center border border-transparent p-0 text-[var(--vscode-button-foreground)];
+    border-radius: 5px;
+    background: var(--vscode-button-background);
+  }
+
+  .btn-send:hover {
+    background: var(--vscode-button-hoverBackground);
+  }
+
+  .btn-send:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .btn-send-stop {
+    border-color: var(--vscode-inputValidation-errorBorder, var(--vscode-errorForeground));
+    background: color-mix(in srgb, var(--vscode-errorForeground) 18%, var(--vscode-button-background));
+    color: var(--vscode-errorForeground);
+  }
+
+  .btn-send-stop:hover {
+    background: color-mix(in srgb, var(--vscode-errorForeground) 28%, var(--vscode-button-background));
+  }
+
+  .user-bubble-wrap {
+    @apply mb-2 flex max-w-[92%] min-w-0 flex-col items-end gap-0.5 self-end;
+  }
+
+  .user-bubble {
+    @apply inline-block max-w-full min-w-0 border border-[var(--vscode-panel-border)] px-2.5 py-1.5 text-[12px] leading-snug whitespace-pre-wrap;
+    border-radius: 12px 12px 4px 12px;
+    background: var(--vscode-input-background);
+  }
+
+  .user-bubble-wrap.is-editing .user-bubble {
+    border-color: var(--vscode-focusBorder, var(--vscode-panel-border));
+  }
+
+  .user-bubble-edit {
+    @apply w-full resize-y border-0 bg-transparent p-0 text-[11px] leading-snug text-[var(--vscode-foreground)] outline-none;
+    min-height: 5.5rem;
+    font-family: inherit;
+  }
+
+  .user-edit-actions {
+    @apply mt-1.5 flex justify-end gap-2;
+  }
+
+  .user-bubble-foot {
+    @apply flex gap-2 pr-1 opacity-0 transition-opacity;
+  }
+
+  .user-bubble-wrap:hover .user-bubble-foot,
+  .user-bubble-wrap.show-undo .user-bubble-foot {
+    opacity: 1;
+  }
+
+  .msg-link {
+    @apply cursor-pointer border-0 bg-transparent p-0 text-[11px] text-[var(--vscode-descriptionForeground)] underline-offset-2 hover:text-[var(--vscode-foreground)] hover:underline disabled:cursor-default disabled:opacity-40;
+  }
+
+  .msg-link-strong {
+    @apply text-[var(--vscode-foreground)];
+  }
+
+  .assistant-block {
+    @apply w-full max-w-full min-w-0 text-[12px] leading-snug;
+    overflow-wrap: anywhere;
+  }
+
+  .menu-pop {
+    @apply absolute right-0 top-full z-50 mt-0.5 min-w-[140px] border border-[var(--vscode-panel-border)] bg-[var(--vscode-menu-background,var(--vscode-editor-background))] py-0.5;
+    border-radius: 3px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  }
+
+  .menu-item {
+    @apply block w-full px-5 py-2 text-left text-[11px] text-[var(--vscode-foreground)] hover:bg-[var(--vscode-list-hoverBackground)];
+  }
+
+  .btn {
+    @apply border border-[var(--vscode-panel-border)] px-3 py-0.5 text-[11px] leading-[22px] hover:bg-[var(--vscode-toolbar-hoverBackground)];
+    border-radius: 3px;
+  }
+
+  .btn-primary {
+    @apply border-transparent text-[var(--vscode-button-foreground)];
+    background: var(--vscode-button-background);
+  }
+
+  .field {
+    @apply w-full border border-[var(--vscode-panel-border)] bg-[var(--vscode-input-background)] px-3 py-1 text-[11px];
+    border-radius: 3px;
+  }
+
+  .chat-drawer-search {
+    @apply shrink-0 text-[11px];
+  }
+
+  .chat-drawer-empty {
+    @apply m-0 px-2 py-6 text-[11px] text-[var(--vscode-descriptionForeground)];
+  }
+
+  .chat-row {
+    @apply mb-1 flex cursor-pointer items-center gap-1 border border-transparent px-2 py-1.5;
+    border-radius: 5px;
+  }
+
+  .chat-row:hover {
+    @apply border-[var(--vscode-panel-border)] bg-[var(--vscode-list-hoverBackground)];
+  }
+
+  .chat-row-active {
+    @apply border-[var(--vscode-panel-border)] bg-[var(--vscode-list-activeSelectionBackground,var(--vscode-list-hoverBackground))];
+  }
+
+  .chat-row-title {
+    @apply truncate text-[11px] leading-tight text-[var(--vscode-foreground)];
+  }
+
+  .chat-row-sub {
+    @apply mt-1 truncate text-[11px] text-[var(--vscode-descriptionForeground)];
+  }
+
+  .chat-title-input {
+    @apply w-full border border-[var(--vscode-focusBorder,var(--vscode-panel-border))] bg-[var(--vscode-input-background)] px-3 py-1 text-[11px] text-[var(--vscode-foreground)];
+    border-radius: 3px;
+  }
+
+  .chat-row-actions {
+    @apply flex shrink-0 items-center gap-0.5;
+  }
+
+  .chat-row-btn {
+    @apply flex h-[26px] min-w-[26px] cursor-pointer items-center justify-center border border-[var(--vscode-panel-border)] bg-transparent p-0 text-[11px] leading-none text-[var(--vscode-descriptionForeground)];
+    border-radius: 3px;
+  }
+
+  .chat-row-btn:hover {
+    background: var(--vscode-toolbar-hoverBackground);
+    color: var(--vscode-foreground);
+  }
+
+  .chat-row-del {
+    @apply text-[11px];
+  }
+
+  .model-chip-btn {
+    @apply max-w-[108px] shrink cursor-pointer truncate border border-[var(--vscode-panel-border)] px-1.5 py-0.5 text-[10px] text-[var(--vscode-foreground)];
+    border-radius: 5px;
+    background: var(--vscode-input-background, var(--vscode-sideBar-background));
+  }
+
+  .model-chip-btn:hover {
+    background: var(--vscode-toolbar-hoverBackground);
+  }
+
+  .settings-tabs {
+    @apply flex shrink-0 gap-0 border-b border-[var(--vscode-panel-border)] px-2;
+    background: var(--vscode-titleBar-activeBackground, var(--vscode-sideBar-background));
+  }
+
+  .settings-tab {
+    @apply cursor-pointer border-0 border-b-2 border-transparent bg-transparent px-2.5 py-1.5 text-[11px] text-[var(--vscode-descriptionForeground)];
+  }
+
+  .settings-tab.active {
+    border-bottom-color: var(--vscode-focusBorder);
+    color: var(--vscode-foreground);
+  }
+
+  .settings-tab:hover {
+    color: var(--vscode-foreground);
+  }
+
+  .sys-card {
+    @apply mt-2 border border-[var(--vscode-panel-border)] p-2 text-[11px];
+    border-radius: 6px;
+    background: var(--vscode-editor-background, var(--vscode-input-background));
+  }
+
+  .sys-card-title {
+    @apply mb-1.5 font-semibold;
+  }
+
+  .sys-card-grid {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2px 10px;
+    color: var(--vscode-descriptionForeground);
+  }
+
+  .sys-card-grid strong {
+    color: var(--vscode-foreground);
+    font-weight: 500;
+  }
+
+  .model-grid {
+    @apply mb-2 grid gap-2;
+    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  }
+
+  .model-card {
+    @apply flex min-w-0 flex-col gap-1 border border-[var(--vscode-panel-border)] p-2;
+    border-radius: 6px;
+    background: var(--vscode-editor-background, var(--vscode-input-background));
+  }
+
+  .model-card.active {
+    border-color: var(--vscode-focusBorder);
+  }
+
+  .model-card-head {
+    @apply flex items-start justify-between gap-1;
+  }
+
+  .model-card-title {
+    @apply text-[11px] font-medium leading-snug;
+  }
+
+  .model-card-badge {
+    @apply shrink-0 rounded px-1 py-px text-[9px] uppercase tracking-wide;
+    background: var(--vscode-badge-background, var(--vscode-focusBorder));
+    color: var(--vscode-badge-foreground, var(--vscode-foreground));
+  }
+
+  .model-card-meta {
+    @apply text-[10px] text-[var(--vscode-descriptionForeground)];
+  }
+
+  .model-card-file {
+    @apply truncate text-[9px] text-[var(--vscode-descriptionForeground)] opacity-80;
+  }
+
+  .model-card-tags {
+    @apply flex flex-wrap gap-1;
+  }
+
+  .model-tag {
+    @apply rounded px-1 py-px text-[9px];
+    background: var(--vscode-textBlockQuote-background, var(--vscode-panel-border));
+    color: var(--vscode-descriptionForeground);
+  }
+
+  .model-card-notes {
+    @apply m-0 text-[10px] leading-snug text-[var(--vscode-descriptionForeground)];
+  }
+
+  .model-card-btn {
+    @apply mt-1 w-full;
+  }
+
+  .settings-full {
+    @apply fixed inset-0 z-40 flex min-h-0 flex-col bg-[var(--vscode-sideBar-background)] text-[var(--vscode-foreground)];
+  }
+
+  .settings-full-head {
+    @apply flex shrink-0 items-center justify-between gap-2 border-b border-[var(--vscode-panel-border)] px-2 py-1.5;
+    background: var(--vscode-titleBar-activeBackground, var(--vscode-sideBar-background));
+  }
+
+  .settings-full-title {
+    @apply flex-1 text-center text-[11px] font-medium;
+  }
+
+  .settings-full-body {
+    @apply min-h-0 flex-1 overflow-y-auto px-3 py-2;
+  }
+
+  .settings-full-foot {
+    @apply flex shrink-0 justify-end gap-2 border-t border-[var(--vscode-panel-border)] px-3 py-2;
+    background: var(--vscode-editor-background, var(--vscode-sideBar-background));
+  }
+
+  .settings-section {
+    @apply border-b border-[var(--vscode-panel-border)] py-2;
+  }
+
+  .settings-section-title {
+    @apply mb-2 text-[11px] font-semibold text-[var(--vscode-foreground)];
+  }
+
+  .settings-hint {
+    @apply mb-2 text-[11px] text-[var(--vscode-descriptionForeground)];
+  }
+
+  .perf-preset {
+    @apply mb-1 w-full border border-[var(--vscode-panel-border)] px-2 py-1.5 text-left;
+    border-radius: 3px;
+  }
+
+  .perf-preset.active {
+    border-color: var(--vscode-focusBorder);
+    background: var(--vscode-list-activeSelectionBackground, var(--vscode-input-background));
+  }
+
+  .perf-preset-title {
+    @apply text-[11px];
+  }
+
+  .perf-preset-desc {
+    @apply text-[11px] text-[var(--vscode-descriptionForeground)];
+  }
+
+  .prose-chat pre {
+    @apply my-2 overflow-x-auto border border-[var(--vscode-panel-border)] p-2 text-[11px];
+    font-family: var(--vscode-editor-font-family);
+    border-radius: 3px;
+  }
+
+  .tool-trace-line {
+    @apply block w-full max-w-full truncate py-1 text-[10px] leading-normal text-[var(--vscode-descriptionForeground)];
+  }
+
+  .tool-trace-line.is-error {
+    @apply text-[var(--vscode-errorForeground)];
+  }
+
+  .tool-trace-line.is-muted {
+    @apply opacity-60;
+  }
+
+  .tool-activity {
+    @apply w-full max-w-full min-w-0 border border-[var(--vscode-panel-border)] text-[10px];
+    border-radius: 5px;
+    background: var(--vscode-editor-background, var(--vscode-input-background));
+  }
+
+  .tool-activity-summary {
+    @apply flex cursor-pointer list-none flex-col gap-0.5 px-2 py-1.5 text-[var(--vscode-descriptionForeground)];
+  }
+
+  .tool-activity-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .tool-activity-summary::before {
+    content: '▸ ';
+    opacity: 0.65;
+  }
+
+  .tool-activity[open] > .tool-activity-summary::before {
+    content: '▾ ';
+  }
+
+  .tool-activity-count {
+    @apply font-medium text-[var(--vscode-foreground)];
+  }
+
+  .tool-activity-preview {
+    @apply truncate text-[10px] opacity-80;
+  }
+
+  .tool-activity-list {
+    @apply max-h-[min(220px,40vh)] overflow-y-auto border-t border-[var(--vscode-panel-border)] px-2 py-1;
+  }
+
+  .tool-pending {
+    @apply max-w-full min-w-0 border-l-2 border-[var(--vscode-focusBorder)] py-1 pl-2 text-[11px];
+  }
+
+  .prose-chat code {
+    @apply bg-[var(--vscode-textCodeBlock-background)] px-1 text-[11px];
+    font-family: var(--vscode-editor-font-family);
+  }
+}

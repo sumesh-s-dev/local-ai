@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "activeMain": "your-model-Q4_K_M.gguf",
+  "activeMmproj": "",
+  "catalogUrl": "",
+  "server": {
+    "ctx": 16384,
+    "port": 8081,
+    "host": "0.0.0.0",
+    "batch": 512,
+    "ubatch": 256,
+    "threads": 6,
+    "cacheReuse": 256,
+    "ngl": 99,
+    "ctk": "q8_0",
+    "ctv": "q8_0",
+    "mmprojOnGpu": true,
+    "imageMinTokens": 512,
+    "device": "Vulkan1"
+  },
+  "catalog": [
+    {
+      "id": "custom-url",
+      "label": "Custom GGUF (paste URL in Settings)",
+      "mainFile": "",
+      "mmprojFile": "",
+      "notes": "Use Download in the Models tab."
+    }
+  ]
+}

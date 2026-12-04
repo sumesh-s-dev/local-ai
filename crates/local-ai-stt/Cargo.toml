@@ -1,0 +1,16 @@
+[package]
+name = "local-ai-stt"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "local-ai-stt"
+path = "src/main.rs"
+
+[lib]
+name = "local_ai_stt"
+path = "src/lib.rs"
+
+[dependencies]
+hound = "3.5"
+whisper-rs = { version = "0.16", default-features = false }
