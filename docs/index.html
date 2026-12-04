@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Local AI — agent sidebar for Cursor and VS Code with llama.cpp on your machine."
+    />
+    <meta property="og:title" content="Local AI" />
+    <meta property="og:image" content="screenshots/chat-ui.png" />
+    <title>Local AI</title>
+    <style>
+      :root {
+        font-family: system-ui, sans-serif;
+        line-height: 1.5;
+        color: #e6edf3;
+        background: #0d1117;
+      }
+      body {
+        max-width: 52rem;
+        margin: 0 auto;
+        padding: 1.5rem;
+      }
+      a {
+        color: #58a6ff;
+      }
+      img {
+        max-width: 100%;
+        border-radius: 8px;
+        border: 1px solid #30363d;
+      }
+      .grid {
+        display: grid;
+        gap: 1rem;
+      }
+      @media (min-width: 640px) {
+        .grid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Local AI</h1>
+    <p>
+      Local agent sidebar for <strong>Cursor</strong> / <strong>VS Code</strong>: chat, tools, file
+      edits, and <strong>llama.cpp</strong> on your PC.
+    </p>
+    <p>
+      <a href="https://github.com/sumesh-s-dev/local-ai">GitHub</a> ·
+      <a href="https://github.com/sumesh-s-dev/local-ai#quick-start">Quick start</a>
+    </p>
+    <div class="grid">
+      <figure>
+        <img src="screenshots/chat-ui.png" alt="Chat UI" width="640" />
+        <figcaption>Chat &amp; agent</figcaption>
+      </figure>
+      <figure>
+        <img src="screenshots/models-settings.png" alt="Models settings" width="640" />
+        <figcaption>Models (live API)</figcaption>
+      </figure>
+    </div>
+    <p><img src="screenshots/context-meter.png" alt="Context meter" width="480" /></p>
+    <pre><code>git clone https://github.com/sumesh-s-dev/local-ai.git
+cd local-ai &amp;&amp; bash setup-local-ai.sh &amp;&amp; bash install-ide-extension.sh</code></pre>
+  </body>
+</html>

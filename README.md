@@ -1,8 +1,13 @@
 # Local AI
 
+![Local AI chat sidebar](docs/screenshots/chat-ui.png)
+
+[![Public](https://img.shields.io/github/repo-visibility/sumesh-s-dev/local-ai)](https://github.com/sumesh-s-dev/local-ai)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 Cursor-style **local agent** sidebar for VS Code / Cursor: chat, tools, file edits, and **llama.cpp** on your machine.
 
-**Repo:** [github.com/sumesh-s-dev/local-ai](https://github.com/sumesh-s-dev/local-ai)
+**Site:** [sumesh-s-dev.github.io/local-ai](https://sumesh-s-dev.github.io/local-ai/) · **Repo:** [github.com/sumesh-s-dev/local-ai](https://github.com/sumesh-s-dev/local-ai)
 
 ## Screenshots
 

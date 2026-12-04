@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Quick start
+    url: https://github.com/sumesh-s-dev/local-ai#quick-start
+    about: Setup docs in the README
