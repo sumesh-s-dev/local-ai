@@ -28,6 +28,7 @@ chat-settings.json
 local-ai-models.json
 local-ai-permissions.json
 local-ai-run.log
+microtasks.json
 microtasks.log
 ide-context.json
 whatsapp-contacts.json

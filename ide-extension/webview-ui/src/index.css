@@ -11,6 +11,25 @@
     @apply flex min-h-0 flex-col;
   }
 
+  html.screenshot-mode,
+  html.screenshot-mode body,
+  html.screenshot-mode #root {
+    @apply min-h-[640px] bg-[#1e1e1e];
+    --vscode-font-family: ui-sans-serif, system-ui, sans-serif;
+    --vscode-sideBar-background: #252526;
+    --vscode-editor-background: #1e1e1e;
+    --vscode-input-background: #3c3c3c;
+    --vscode-foreground: #cccccc;
+    --vscode-descriptionForeground: #9d9d9d;
+    --vscode-panel-border: #3c3c3c;
+    --vscode-focusBorder: #007fd4;
+    --vscode-titleBar-activeBackground: #252526;
+    --vscode-textLink-foreground: #4daafc;
+    --vscode-errorForeground: #f88;
+    --vscode-badge-background: #007fd4;
+    --vscode-list-hoverBackground: #2a2d2e;
+  }
+
   body {
     font-family: var(--vscode-font-family);
     font-size: var(--vscode-font-size, 13px);
