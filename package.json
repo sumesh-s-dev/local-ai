@@ -1,7 +1,9 @@
 {
   "name": "local-ai",
   "private": true,
-  "description": "Local AI — llama.cpp + Cursor/VS Code extension",
+  "description": "Local AI by S Sumesh — llama.cpp + multi-IDE extension",
+  "author": "S Sumesh (https://github.com/sumesh-s-dev)",
+  "repository": "github:sumesh-s-dev/local-ai",
   "scripts": {
     "build": "npm run build:root && npm run build:extension && npm run build:webview",
     "build:root": "tsc -p tsconfig.root.json && cp build/llm-scripts/*.js .",

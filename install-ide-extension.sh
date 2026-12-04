@@ -1,16 +1,18 @@
 #!/usr/bin/env bash
-# Build TypeScript extension + webview, sync into installed editor extensions.
+# Build extension + install into all detected VS Code–compatible IDE extension folders.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 SRC="$ROOT/ide-extension"
 UI="$SRC/webview-ui"
+SCRIPT="$ROOT/scripts/extension-targets.mjs"
 
-echo "Building Local AI (TypeScript)…"
+echo "Building Local AI — sumesh-s-dev/local-ai…"
 (cd "$ROOT" && (npm ci 2>/dev/null || npm install) && npm run build)
 
 PUB=$(node -p "require('$SRC/package.json').publisher")
 NAME=$(node -p "require('$SRC/package.json').name")
 VER=$(node -p "require('$SRC/package.json').version")
+AUTHOR=$(node -p "require('$SRC/package.json').author.name || require('$SRC/package.json').publisher")
 EXT_FOLDER="${PUB}.${NAME}-${VER}"
 LEGACY_FOLDER="local.qwen-llm-toggle-1.0.0"
 
@@ -24,20 +26,23 @@ install_to() {
   cp -a "$SRC/out" "$DEST/out"
   [[ -d "$SRC/media" ]] && cp -a "$SRC/media" "$DEST/"
   cp -a "$UI/dist" "$DEST/webview-ui"
-  echo "Updated $DEST (${PUB})"
+  echo "  → $DEST"
 }
 
-for BASE in \
-  "$HOME/.cursor/extensions" \
-  "$HOME/.vscode/extensions" \
-  "$HOME/.antigravity-ide/extensions"
-do
-  [[ -d "$BASE" ]] || continue
+echo "Installing ${EXT_FOLDER} (publisher: ${PUB}, ${AUTHOR})…"
+mapfile -t BASES < <(node "$SCRIPT")
+COUNT=0
+for BASE in "${BASES[@]}"; do
+  [[ -n "$BASE" ]] || continue
   install_to "$BASE/$EXT_FOLDER"
+  COUNT=$((COUNT + 1))
   if [[ -d "$BASE/$LEGACY_FOLDER" && "$LEGACY_FOLDER" != "$EXT_FOLDER" ]]; then
-  install_to "$BASE/$LEGACY_FOLDER"
+    install_to "$BASE/$LEGACY_FOLDER"
+    COUNT=$((COUNT + 1))
   fi
 done
 
-echo "Done. Publisher: ${PUB}. Reload Window → Local AI."
-echo "Tip: disable old “local” copy in Extensions if you see two Local AI entries."
+echo ""
+echo "Installed to ${COUNT} path(s). Reload Window in Cursor / VS Code / VSCodium / Windsurf."
+echo "Open sidebar: activity bar → Local AI. Docs: docs/INSTALL.md"
+echo "Disable duplicate extension if you still have publisher “local”."

@@ -38,11 +38,12 @@ if (Test-Path "$Root\install-ide-extension.ps1") {
 
 Write-Host @"
 
-Local AI setup complete
-  LLM root:  $Root
+Local AI setup complete (S Sumesh / sumesh-s-dev)
+  Repo:      $Root
   Models:    $Root\models
-  Config:    $Root\local-ai-models.json
+  Guide:     $Root\docs\INSTALL.md
 
-Next: Reload Cursor/VS Code, open Local AI, Settings -> turn server on.
+Next: Reload Window -> Local AI sidebar -> Settings -> server ON
+Server: node server-control.js on
 Put llama-server.exe in bin\ and .gguf files in models\
 "@

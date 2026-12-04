@@ -1,4 +1,4 @@
-# Install Local AI extension into Cursor / VS Code (Windows).
+# Install Local AI into all detected VS Code-compatible extension folders (Windows).
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Src = Join-Path $Root "ide-extension"
@@ -6,8 +6,9 @@ $Ui = Join-Path $Src "webview-ui"
 $Pkg = Get-Content (Join-Path $Src "package.json") | ConvertFrom-Json
 $ExtFolder = "$($Pkg.publisher).$($Pkg.name)-$($Pkg.version)"
 $LegacyFolder = "local.qwen-llm-toggle-1.0.0"
+$Author = if ($Pkg.author.name) { $Pkg.author.name } else { $Pkg.publisher }
 
-Write-Host "Building Local AI (TypeScript)..."
+Write-Host "Building Local AI - sumesh-s-dev/local-ai..."
 Push-Location $Root
 if (Test-Path package-lock.json) { npm ci } else { npm install }
 npm run build
@@ -23,16 +24,24 @@ function Install-To($Dest) {
     Copy-Item (Join-Path $Src "media") (Join-Path $Dest "media") -Recurse -Force
   }
   Copy-Item (Join-Path $Ui "dist") (Join-Path $Dest "webview-ui") -Recurse -Force
-  Write-Host "Updated $Dest ($($Pkg.publisher))"
+  Write-Host "  -> $Dest"
 }
 
-$Bases = @(
+$Targets = @(
+  (Join-Path $env:APPDATA "Cursor\User\extensions"),
+  (Join-Path $env:APPDATA "Code\User\extensions"),
+  (Join-Path $env:APPDATA "VSCodium\User\extensions"),
+  (Join-Path $env:APPDATA "Windsurf\User\extensions"),
   (Join-Path $env:USERPROFILE ".cursor\extensions"),
   (Join-Path $env:USERPROFILE ".vscode\extensions")
-)
+) | Select-Object -Unique
 
-foreach ($Base in $Bases) {
-  if (-not (Test-Path $Base)) { continue }
+foreach ($Base in $Targets) {
+  if (-not (Test-Path $Base)) {
+    if ($Base -match '\\Cursor\\' -or $Base -match '\\Code\\') {
+      New-Item -ItemType Directory -Force -Path $Base | Out-Null
+    } else { continue }
+  }
   Install-To (Join-Path $Base $ExtFolder)
   $Legacy = Join-Path $Base $LegacyFolder
   if ((Test-Path $Legacy) -and ($LegacyFolder -ne $ExtFolder)) {
@@ -40,4 +49,6 @@ foreach ($Base in $Bases) {
   }
 }
 
-Write-Host "Done. Reload Window, then open Local AI."
+Write-Host ""
+Write-Host "Installed (publisher: $($Pkg.publisher), $Author). Reload Window -> Local AI sidebar."
+Write-Host "See docs/INSTALL.md"

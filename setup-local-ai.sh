@@ -41,15 +41,16 @@ fi
 
 cat <<EOF
 
-Local AI setup complete
-  LLM root:  $ROOT
+Local AI — setup complete (S Sumesh / sumesh-s-dev)
+  Repo:      $ROOT
   Models:    $ROOT/models/
   Config:    $ROOT/local-ai-models.json
+  Full guide: $ROOT/docs/INSTALL.md
 
 Next:
-  1. Reload Window in Cursor/VS Code
-  2. Open Local AI → Settings (gear)
-  3. Turn server on · pick/download a model · Use model & restart
+  1. Reload Window (Cursor, VS Code, VSCodium, Windsurf, …)
+  2. Activity bar → Local AI
+  3. Settings → server ON → choose model → start
 
-Optional: LLM_ROOT=$ROOT bash $ROOT/setup-local-ai.sh
+Server: node $ROOT/server-control.js on
 EOF

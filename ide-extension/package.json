@@ -2,7 +2,7 @@
   "name": "qwen-llm-toggle",
   "displayName": "Local AI 2026 Edition",
   "description": "Local AI — React sidebar agent, tools, llama-server",
-  "version": "2026.4.3",
+  "version": "2026.4.4",
   "publisher": "sumesh-s-dev",
   "author": {
     "name": "S Sumesh",
