@@ -64,7 +64,7 @@ jobs:
           if [ -n "$VSCE_PAT" ]; then
             npx vsce publish --no-dependencies -p sumesh-s-dev
           else
-            npx vsce publish --no-dependencies --oidc -p sumesh-s-dev
+            npx vsce publish --no-dependencies --oidc
           fi
 
   publish-openvsx:
