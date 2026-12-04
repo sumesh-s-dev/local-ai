@@ -1,5 +1,9 @@
 # Change Log
 
+## 2027.2.0
+
+- NVIDIA NIM (build.nvidia.com) — catalog, system-fit ranking, usage stats, cloud chat backend
+
 ## 2027.1.0
 
 - Rebrand display name to **Local AI 2027 Edition** (config schema version 2027)

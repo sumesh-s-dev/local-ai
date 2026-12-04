@@ -12,10 +12,21 @@ const { PERMS_FILE, isModuleEnabled, loadPermsRaw } = require('./permissions');
 const { writeIdeContext, getPrimaryRoot, getWorkspaceLabel, readIdeContextFile } = require('./ide-context');
 const { mc, paths, apiUrl, apiParts, ensureLayout } = require('./llm-runtime');
 const { runServerCtl, openUrlInBrowser, pythonBin } = require('./platform');
+const nvidiaNim = require('./nvidia-nim');
 
 const P = paths();
+const NVIDIA_SECRET = 'localAi.nvidiaApiKey';
+
 function activeModelId() {
+  const cfg = mc().loadModelConfig();
+  if (cfg.inference?.backend === 'nvidia') {
+    return String(cfg.inference.nvidiaModel || 'nvidia/nemotron-3.5-bolt-e4b');
+  }
   return mc().getActiveModelPaths().main;
+}
+
+function inferenceBackend() {
+  return mc().loadModelConfig().inference?.backend === 'nvidia' ? 'nvidia' : 'local';
 }
 function localUrl() {
   return apiUrl();
@@ -458,6 +469,7 @@ class LocalAiAgentProvider {
     this._getState = deps.getState;
     this._runToggle = deps.runToggle;
     this._refresh = deps.refresh;
+    this._secrets = deps.secrets || null;
     this._view = null;
     this._abort = false;
     this._activeHttp = null;
@@ -681,6 +693,38 @@ class LocalAiAgentProvider {
         case 'getModels':
           await this._pushModelsData();
           break;
+        case 'saveNvidiaApiKey':
+          await this._saveNvidiaApiKey(String(msg.key || ''));
+          await this._pushModelsData();
+          break;
+        case 'setInferenceBackend':
+          mc().saveModelConfig({
+            inference: {
+              ...mc().loadModelConfig().inference,
+              backend: msg.backend === 'nvidia' ? 'nvidia' : 'local',
+            },
+          });
+          await this._fetchCapabilities();
+          this._post({ type: 'capabilities', caps: this._caps });
+          await this._pushModelsData();
+          this._refresh();
+          this._pushStatus();
+          break;
+        case 'applyNvidiaModel':
+          mc().saveModelConfig({
+            inference: {
+              ...mc().loadModelConfig().inference,
+              backend: 'nvidia',
+              nvidiaModel: String(msg.modelId || '').trim(),
+            },
+          });
+          this._pushModelsData();
+          this._pushStatus();
+          this._post({ type: 'modelSwitchStatus', state: 'idle' });
+          break;
+        case 'applySuggestedNvidia':
+          await this._applySuggestedNvidia();
+          break;
         case 'saveCatalogUrl':
           mc().saveModelConfig({ catalogUrl: String(msg.url || '').trim() });
           await this._pushModelsData();
@@ -871,18 +915,99 @@ class LocalAiAgentProvider {
     return merged.find((c) => c.id === catalogId);
   }
 
+  async _getNvidiaApiKey() {
+    try {
+      return (await this._secrets?.get(NVIDIA_SECRET)) || '';
+    } catch {
+      return '';
+    }
+  }
+
+  async _saveNvidiaApiKey(key) {
+    const trimmed = String(key || '').trim();
+    if (!this._secrets) return;
+    if (trimmed) await this._secrets.store(NVIDIA_SECRET, trimmed);
+    else await this._secrets.delete(NVIDIA_SECRET);
+  }
+
+  _probeGpuVramGb() {
+    return new Promise((resolve) => {
+      if (process.platform === 'win32') {
+        exec('nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits', { timeout: 3000 }, (err, out) => {
+          if (err || !out) {
+            resolve(0);
+            return;
+          }
+          const n = Number(String(out).trim().split(/\r?\n/)[0]);
+          resolve(Number.isFinite(n) ? Math.round((n / 1024) * 10) / 10 : 0);
+        });
+        return;
+      }
+      execFile('nvidia-smi', ['--query-gpu=memory.total', '--format=csv,noheader,nounits'], { timeout: 3000 }, (err, out) => {
+        if (err || !out) {
+          resolve(0);
+          return;
+        }
+        const n = Number(String(out).trim().split(/\r?\n/)[0]);
+        resolve(Number.isFinite(n) ? Math.round((n / 1024) * 10) / 10 : 0);
+      });
+    });
+  }
+
+  async _fetchNvidiaCatalog(snap) {
+    const key = await this._getNvidiaApiKey();
+    const usage = nvidiaNim.loadUsage(snap.llmRoot);
+    let error = '';
+    let enriched = { all: [], recommended: [], mostUsed: [], leastUsed: [], suggestedId: '', catalogUrl: '', apiBase: '' };
+    try {
+      const raw = await nvidiaNim.fetchNvidiaModels(key);
+      enriched = nvidiaNim.enrichModels(raw, snap.system, usage);
+    } catch (err) {
+      error = err instanceof Error ? err.message : String(err);
+    }
+    return {
+      hasApiKey: Boolean(key),
+      error,
+      fetchedAt: Date.now(),
+      activeModel: snap.inference?.nvidiaModel || '',
+      ...enriched,
+    };
+  }
+
+  async _applySuggestedNvidia() {
+    const snap = mc().publicSnapshot();
+    const nvidia = await this._fetchNvidiaCatalog(snap);
+    const pick = nvidia.suggestedId || 'nvidia/nemotron-3.5-bolt-e4b';
+    mc().saveModelConfig({
+      inference: {
+        ...mc().loadModelConfig().inference,
+        backend: 'nvidia',
+        nvidiaModel: pick,
+      },
+    });
+    await this._pushModelsData();
+    this._pushStatus();
+  }
+
   async _pushModelsData() {
     try {
       const snap = mc().publicSnapshot();
-      const [serverModels, cat] = await Promise.all([
+      const gpuVramGb = await this._probeGpuVramGb();
+      snap.system = { ...snap.system, gpuVramGb };
+      const [serverModels, cat, nvidia] = await Promise.all([
         this._fetchServerModelsList(),
         this._fetchDynamicCatalog(),
+        this._fetchNvidiaCatalog(snap),
       ]);
+      const backend = snap.inference?.backend || 'local';
+      const serverOnline =
+        backend === 'nvidia' ? nvidia.hasApiKey && nvidia.all.length > 0 : serverModels.length > 0;
       this._post({
         type: 'modelsData',
         ...snap,
         serverModels,
-        serverOnline: serverModels.length > 0,
+        serverOnline,
+        nvidia,
         catalog: cat.catalog,
         catalogSource: cat.catalogSource,
         catalogError: cat.catalogError || '',
@@ -1032,6 +1157,10 @@ class LocalAiAgentProvider {
   }
 
   async _fetchCapabilities() {
+    if (inferenceBackend() === 'nvidia') {
+      this._caps = { context: 131072, vision: false };
+      return;
+    }
     return new Promise((resolve) => {
       const req = http.get(`${localUrl()}/v1/models`, { timeout: 3000 }, (res) => {
         let data = '';
@@ -1600,6 +1729,9 @@ Browser: open_browser (browser=chrome when asked). WhatsApp: open_whatsapp + ${P
 
       const content = assistant.content || '';
       const toolCalls = assistant.tool_calls || [];
+      if (inferenceBackend() === 'nvidia' && (content.trim() || toolCalls.length)) {
+        nvidiaNim.recordUsage(mc().publicSnapshot().llmRoot, activeModelId());
+      }
 
       if (content.trim()) {
         sess.uiItems.push({ kind: 'ai', content, reasoning: assistant.reasoning || '' });
@@ -1835,9 +1967,21 @@ Browser: open_browser (browser=chrome when asked). WhatsApp: open_whatsapp + ${P
     return `Message too large for the model context${hint} History was trimmed; try /compact, a shorter message, smaller images, or @file instead of pasting huge JSON.`;
   }
 
-  _streamCompletion(body) {
+  async _streamCompletion(body) {
+    const cloud = inferenceBackend() === 'nvidia';
+    let nvidiaKey = '';
+    if (cloud) {
+      nvidiaKey = await this._getNvidiaApiKey();
+      if (!nvidiaKey) throw new Error('Add your NVIDIA API key in Settings → Models (build.nvidia.com/settings).');
+    }
+    const completionBody = { ...body };
+    if (cloud) {
+      completionBody.model = activeModelId();
+      delete completionBody.chat_template_kwargs;
+      delete completionBody.cache_prompt;
+    }
+    const payload = JSON.stringify(completionBody);
     return new Promise((resolve, reject) => {
-      const payload = JSON.stringify(body);
       let buffer = '';
       let content = '';
       let reasoning = '';
@@ -1847,17 +1991,31 @@ Browser: open_browser (browser=chrome when asked). WhatsApp: open_whatsapp + ${P
 
       this._post({ type: 'assistantStart' });
 
-      const { host, port } = apiParts();
-      const req = http.request(
+      let hostname;
+      let port;
+      let useTls = false;
+      let headers = {
+        'Content-Type': 'application/json',
+        'Content-Length': Buffer.byteLength(payload),
+      };
+      if (cloud) {
+        hostname = 'integrate.api.nvidia.com';
+        port = 443;
+        useTls = true;
+        headers.Authorization = `Bearer ${nvidiaKey}`;
+      } else {
+        const parts = apiParts();
+        hostname = parts.host;
+        port = parts.port;
+      }
+      const transport = useTls ? https : http;
+      const req = transport.request(
         {
-          hostname: host,
+          hostname,
           port,
           path: '/v1/chat/completions',
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Content-Length': Buffer.byteLength(payload),
-          },
+          headers,
         },
         (res) => {
           if (res.statusCode && res.statusCode >= 400) {

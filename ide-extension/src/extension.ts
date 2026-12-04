@@ -24,9 +24,35 @@ let statusItem;
 let wasReady = false;
 let chatProvider;
 let lastState = 'off';
+let secretStorage = null;
+
+const NVIDIA_SECRET = 'localAi.nvidiaApiKey';
+
+async function getNvidiaApiKey() {
+  try {
+    return (await secretStorage?.get(NVIDIA_SECRET)) || '';
+  } catch {
+    return '';
+  }
+}
+
+function usesNvidiaBackend() {
+  try {
+    return mc().loadModelConfig().inference?.backend === 'nvidia';
+  } catch {
+    return false;
+  }
+}
 
 function checkModelReady() {
   return new Promise((resolve) => {
+    if (usesNvidiaBackend()) {
+      void getNvidiaApiKey().then((key) => {
+        const model = mc().loadModelConfig().inference?.nvidiaModel;
+        resolve(Boolean(key && model));
+      });
+      return;
+    }
     const req = http.get(`${localUrl()}/v1/models`, { timeout: 2000 }, (res) => {
       res.resume();
       resolve(res.statusCode === 200);
@@ -58,6 +84,15 @@ function runToggle(args) {
 }
 
 async function ensureServerForChat() {
+  if (usesNvidiaBackend()) {
+    const key = await getNvidiaApiKey();
+    if (!key) {
+      vscode.window.showWarningMessage(
+        'NVIDIA cloud mode: add an API key in Local AI → Settings → Models (build.nvidia.com/settings).'
+      );
+    }
+    return;
+  }
   const state = await getState();
   if (state === 'off') {
     await runToggle(['on']);
@@ -106,6 +141,7 @@ function registerChatView(context) {
     getState: () => lastState,
     runToggle,
     refresh,
+    secrets: context.secrets,
   });
   context.subscriptions.push(
     vscode.window.registerWebviewViewProvider('localAi.chatView', chatProvider, {
@@ -116,6 +152,7 @@ function registerChatView(context) {
 }
 
 function activate(context) {
+  secretStorage = context.secrets;
   try {
     registerChatView(context);
   } catch (err) {

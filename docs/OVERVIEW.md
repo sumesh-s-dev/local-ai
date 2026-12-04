@@ -16,6 +16,7 @@ A **sidebar agent** for VS Code–compatible editors (Cursor, VS Code, VSCodium,
 | **Chat & agent** | Multi-turn agent, tool loop, queued messages while running, `/compact`, `/clear`, slash commands |
 | **Context meter** | Token breakdown (system / tools / conversation), click for popup |
 | **Models** | Live `/v1/models`, disk scan, catalog URL, download `.gguf`, switch + restart server |
+| **NVIDIA NIM** | [build.nvidia.com](https://build.nvidia.com/models) catalog, RAM/GPU-fit ranking, usage stats, optional cloud backend |
 | **Setup** | Guided settings, server tuning, permissions modules |
 | **File edits** | Agent `edit_file` / `write_file`, inline diff in chat, **Review** opens editor before↔after diff |
 | **Review** | Composer file strip, command palette, SCM toolbar, tool **Approve / Reject** |

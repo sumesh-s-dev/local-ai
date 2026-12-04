@@ -38,6 +38,10 @@ const LLM_ROOT = resolveLlmRoot();
 const MODELS_DIR = path.join(LLM_ROOT, 'models');
 const CONFIG_FILE = path.join(LLM_ROOT, 'local-ai-models.json');
 const CATALOG_FILE = path.join(LLM_ROOT, 'model-catalog.json');
+const DEFAULT_INFERENCE = {
+    backend: 'local',
+    nvidiaModel: 'nvidia/nemotron-3.5-bolt-e4b',
+};
 const DEFAULT_SERVER = {
     ctx: 24576,
     port: 8081,
@@ -168,6 +172,7 @@ function loadModelConfig() {
             version: 1,
             activeMain: DEFAULT_MAIN,
             activeMmproj: DEFAULT_MMPROJ,
+            inference: { ...DEFAULT_INFERENCE },
             server: { ...DEFAULT_SERVER },
             catalog: DEFAULT_CATALOG,
         });
@@ -179,6 +184,7 @@ function loadModelConfig() {
         activeMain: raw.activeMain || DEFAULT_MAIN,
         activeMmproj: raw.activeMmproj ?? DEFAULT_MMPROJ,
         catalogUrl: raw.catalogUrl || '',
+        inference: { ...DEFAULT_INFERENCE, ...(raw.inference || {}) },
         server: { ...DEFAULT_SERVER, ...(raw.server || {}) },
         catalog: mergedCatalog,
     };
@@ -194,6 +200,7 @@ function saveModelConfig(partial) {
         ...cur,
         ...partial,
         server: { ...cur.server, ...(partial.server || {}) },
+        inference: { ...cur.inference, ...(partial.inference || {}) },
     };
     writeJson(CONFIG_FILE, next);
     return next;
@@ -391,6 +398,7 @@ function publicSnapshot() {
     const recommend = recommendServerSettings(system);
     return {
         llmRoot: LLM_ROOT,
+        inference: cfg.inference || { ...DEFAULT_INFERENCE },
         activeMain: cfg.activeMain,
         activeMmproj: cfg.activeMmproj || '',
         server: cfg.server,
@@ -433,6 +441,7 @@ module.exports = {
     CONFIG_FILE,
     CATALOG_FILE,
     DEFAULT_SERVER,
+    DEFAULT_INFERENCE,
     DEFAULT_CATALOG,
     loadModelConfig,
     saveModelConfig,

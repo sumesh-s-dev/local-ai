@@ -28,6 +28,8 @@ The install script builds once and copies into **every** detected folder.
 
 Optional: Python 3 + `pip install -r requirements-stt.txt` for microphone STT.
 
+Optional: **NVIDIA NIM** cloud models — free API key at [build.nvidia.com/settings](https://build.nvidia.com/settings). In the sidebar → **Settings** → **Models**, choose **NVIDIA NIM cloud**, save the key, pick a model (or **Apply best fit for this PC**).
+
 ---
 
 ## Linux / macOS — one command

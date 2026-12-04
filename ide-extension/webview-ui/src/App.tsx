@@ -56,6 +56,8 @@ export default function App() {
   const [dlName, setDlName] = useState('');
   const [dlPct, setDlPct] = useState(null);
   const [catalogUrl, setCatalogUrl] = useState('');
+  const [nvidiaKeyDraft, setNvidiaKeyDraft] = useState('');
+  const [inferenceBackend, setInferenceBackend] = useState('local');
   const [chats, setChats] = useState([]);
   const [activeChatId, setActiveChatId] = useState(null);
   const [showChats, setShowChats] = useState(false);
@@ -130,6 +132,12 @@ export default function App() {
             setTitle(String(m.activeLabel).replace(/\.gguf$/i, '').slice(0, 42));
           }
           if (m.catalogUrl !== undefined) setCatalogUrl(m.catalogUrl || '');
+          if (m.inference?.backend) setInferenceBackend(m.inference.backend);
+          if (m.inference?.backend === 'nvidia' && m.inference?.nvidiaModel) {
+            const label = m.inference.nvidiaModel.replace(/^[^/]+\//, '');
+            setActiveModelLabel(m.inference.nvidiaModel);
+            setTitle(label.slice(0, 42));
+          }
           if (m.serverModels?.[0]?.nCtx) setMaxCtx(Number(m.serverModels[0].nCtx) || maxCtx);
           break;
         }
@@ -1275,6 +1283,180 @@ export default function App() {
 
             {settingsTab === 'models' ? (
               <>
+                <section className="settings-section">
+                  <div className="settings-section-title">Inference backend</div>
+                  <p className="settings-hint mb-2">
+                    Local <strong>llama-server</strong> on this PC, or{' '}
+                    <a href="https://build.nvidia.com/models">NVIDIA NIM</a> cloud (free tier API key).
+                  </p>
+                  <div className="flex flex-wrap gap-1 mb-2">
+                    <button
+                      type="button"
+                      className={`btn${inferenceBackend !== 'nvidia' ? ' btn-primary' : ''}`}
+                      onClick={() => post('setInferenceBackend', { backend: 'local' })}
+                    >
+                      Local GGUF
+                    </button>
+                    <button
+                      type="button"
+                      className={`btn${inferenceBackend === 'nvidia' ? ' btn-primary' : ''}`}
+                      onClick={() => post('setInferenceBackend', { backend: 'nvidia' })}
+                    >
+                      NVIDIA NIM cloud
+                    </button>
+                  </div>
+                </section>
+
+                <section className="settings-section">
+                  <div className="settings-section-title">NVIDIA NIM catalog</div>
+                  <p className="settings-hint mb-2">
+                    Lists models from{' '}
+                    <code className="text-[10px]">integrate.api.nvidia.com/v1/models</code>. Ranked for your RAM
+                    {modelsData?.system?.gpuVramGb ? ` + ${modelsData.system.gpuVramGb} GB GPU` : ''}.
+                    {' '}
+                    <button type="button" className="msg-link" onClick={() => post('getModels')}>
+                      Refresh
+                    </button>
+                  </p>
+                  <label className="mb-2 flex flex-col gap-1 text-[11px] text-[var(--vscode-descriptionForeground)]">
+                    API key (
+                    <a href="https://build.nvidia.com/settings">build.nvidia.com/settings</a>)
+                    <div className="flex flex-wrap gap-1">
+                      <input
+                        className="field min-w-0 flex-1"
+                        type="password"
+                        autoComplete="off"
+                        placeholder={modelsData?.nvidia?.hasApiKey ? 'Key saved (paste to replace)' : 'nvapi-…'}
+                        value={nvidiaKeyDraft}
+                        onChange={(e) => setNvidiaKeyDraft(e.target.value)}
+                      />
+                      <button
+                        type="button"
+                        className="btn"
+                        onClick={() => {
+                          post('saveNvidiaApiKey', { key: nvidiaKeyDraft.trim() });
+                          setNvidiaKeyDraft('');
+                        }}
+                      >
+                        Save key
+                      </button>
+                    </div>
+                  </label>
+                  {modelsData?.nvidia?.error ? (
+                    <p className="settings-hint text-[var(--vscode-errorForeground)]">{modelsData.nvidia.error}</p>
+                  ) : null}
+                  {!modelsData?.nvidia?.hasApiKey ? (
+                    <p className="settings-hint">Save an API key to chat with cloud models (listing works without a key).</p>
+                  ) : null}
+                  {modelsData?.nvidia?.activeModel ? (
+                    <p className="settings-hint mb-2">
+                      Active cloud model: <code>{modelsData.nvidia.activeModel}</code>
+                    </p>
+                  ) : null}
+                  <button
+                    type="button"
+                    className="btn btn-primary mb-2"
+                    disabled={!modelsData?.nvidia?.suggestedId || modelBusy}
+                    onClick={() => post('applySuggestedNvidia')}
+                  >
+                    Apply best fit for this PC
+                  </button>
+
+                  {modelsData?.nvidia?.recommended?.length ? (
+                    <>
+                      <div className="settings-section-title text-[12px]">Recommended for your system</div>
+                      <div className="model-grid mb-3">
+                        {modelsData.nvidia.recommended.map((row) => (
+                          <div
+                            key={row.id}
+                            className={`model-card${row.id === modelsData.nvidia.activeModel ? ' active' : ''}`}
+                          >
+                            <div className="model-card-head">
+                              <span className="model-card-title">{row.id.split('/').pop()}</span>
+                              <span className="model-card-badge">{row.fit}</span>
+                            </div>
+                            <div className="model-card-meta">
+                              {row.ownedBy}
+                              {row.supportsTools ? ' · tools' : ''}
+                              {row.useCount ? ` · used ${row.useCount}×` : ''}
+                            </div>
+                            <div className="model-card-file" title={row.id}>
+                              {row.id}
+                            </div>
+                            <button
+                              type="button"
+                              className="btn btn-primary model-card-btn"
+                              disabled={modelBusy || running || row.id === modelsData.nvidia.activeModel}
+                              onClick={() => post('applyNvidiaModel', { modelId: row.id })}
+                            >
+                              {row.id === modelsData.nvidia.activeModel ? 'In use' : 'Use model'}
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </>
+                  ) : null}
+
+                  {modelsData?.nvidia?.mostUsed?.length ? (
+                    <>
+                      <div className="settings-section-title text-[12px]">Most used (this install)</div>
+                      <div className="model-grid mb-3">
+                        {modelsData.nvidia.mostUsed.map((row) => (
+                          <div key={`mu-${row.id}`} className="model-card">
+                            <div className="model-card-head">
+                              <span className="model-card-title">{row.id.split('/').pop()}</span>
+                              <span className="model-card-badge">{row.useCount}×</span>
+                            </div>
+                            <div className="model-card-file">{row.id}</div>
+                            <button
+                              type="button"
+                              className="btn model-card-btn"
+                              disabled={modelBusy || running}
+                              onClick={() => post('applyNvidiaModel', { modelId: row.id })}
+                            >
+                              Use
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </>
+                  ) : null}
+
+                  <div className="settings-section-title text-[12px]">
+                    All cloud models ({modelsData?.nvidia?.all?.length ?? 0})
+                  </div>
+                  {!modelsData?.nvidia?.all?.length ? (
+                    <p className="settings-hint">Open this tab to load the catalog.</p>
+                  ) : (
+                    <div className="model-grid max-h-64 overflow-y-auto">
+                      {modelsData.nvidia.all.map((row) => (
+                        <div
+                          key={row.id}
+                          className={`model-card${row.id === modelsData.nvidia.activeModel ? ' active' : ''}`}
+                        >
+                          <div className="model-card-head">
+                            <span className="model-card-title">{row.id.split('/').pop()}</span>
+                            <span className="model-card-badge">{row.popular ? 'popular' : row.fit}</span>
+                          </div>
+                          <div className="model-card-meta">
+                            score {row.score}
+                            {row.contextWindow ? ` · ctx ${Math.round(row.contextWindow / 1000)}k` : ''}
+                          </div>
+                          <div className="model-card-file">{row.id}</div>
+                          <button
+                            type="button"
+                            className="btn model-card-btn"
+                            disabled={modelBusy || running}
+                            onClick={() => post('applyNvidiaModel', { modelId: row.id })}
+                          >
+                            Use
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </section>
+
                 <section className="settings-section">
                   <div className="settings-section-title">Loaded on server (live)</div>
                   <p className="settings-hint mb-2">

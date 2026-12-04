@@ -31,6 +31,7 @@ chat-sessions.json
 chat-settings.json
 local-ai-models.json
 local-ai-permissions.json
+nvidia-model-usage.json
 local-ai-run.log
 microtasks.json
 microtasks.log
