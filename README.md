@@ -5,7 +5,7 @@
 Local **agent sidebar** for Cursor / VS Code — **TypeScript** extension + **React 19 (TSX, Vite 7, Tailwind 4)** and **llama.cpp** on your machine.
 
 Developers: see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).  
-Contributions: see [CONTRIBUTING.md](CONTRIBUTING.md) (owner can push to `main`; PRs optional).
+Contributions: see [CONTRIBUTING.md](CONTRIBUTING.md) — owner pushes to `main`; others use PR + owner approval.
 
 https://github.com/sumesh-s-dev/local-ai
 
